@@ -502,16 +502,17 @@ function makeChunk(x) {
   }
 
   const mode = modes[activeMode];
-  const section = sections[area];
+  const type = mode.route[area];
   const localChunk = Math.floor((x - area * sectionLength) / chunkSize);
-  const pattern = localChunk % 3;
+  const pattern = (localChunk + mode.patternOffset) % 3;
 
-  if (localChunk % mode.obstacleEvery !== 0 && section.type !== "gaps") {
+  // Leave some clear sections based on the selected difficulty.
+  if (localChunk % mode.obstacleEvery !== 0) {
     floors.push({ x, w: chunkSize });
     return;
   }
 
-  if (section.type === "gaps") {
+  if (type === "gaps") {
     if (pattern === 1) {
       floors.push({ x, w: chunkSize });
       return;
@@ -528,45 +529,46 @@ function makeChunk(x) {
 
   floors.push({ x, w: chunkSize });
 
-  if (section.type === "blocks") {
+  if (type === "blocks") {
+    const boost = mode.blockBoost;
+
     if (pattern === 0) {
-      addBlock(x + 175, 48, 60);
+      addBlock(x + 175, 44 + boost, 60);
     } else if (pattern === 1) {
-      addBlock(x + 125, 44, 56);
-      addBlock(x + 270, 58, 62);
+      addBlock(x + 125, 42 + boost, 56);
+      addBlock(x + 270, 54 + boost, 62);
     } else {
-      addBlock(x + 110, 52, 58);
-      addBlock(x + 245, 62, 64);
+      addBlock(x + 110, 48 + boost, 58);
+      addBlock(x + 245, 56 + boost, 64);
     }
     return;
   }
 
-  if (section.type === "steps") {
+  if (type === "steps") {
+    const boost = mode.blockBoost;
+
     if (pattern === 0) {
-      addBlock(x + 115, 42, 64);
-      addBlock(x + 230, 58, 68);
-      addBlock(x + 345, 48, 64);
+      addBlock(x + 115, 40 + boost, 64);
+      addBlock(x + 230, 52 + boost, 68);
+      addBlock(x + 345, 44 + boost, 64);
     } else if (pattern === 1) {
-      addBlock(x + 135, 52, 72);
-      addBlock(x + 270, activeMode === "unbeatable" ? 70 : 66, 72);
+      addBlock(x + 135, 48 + boost, 72);
+      addBlock(x + 270, 58 + boost, 72);
     } else {
-      addBlock(x + 105, 44, 62);
-      addBlock(x + 215, 60, 68);
-      addBlock(x + 330, activeMode === "unbeatable" ? 72 : 68, 70);
+      addBlock(x + 105, 42 + boost, 62);
+      addBlock(x + 215, 54 + boost, 68);
+      addBlock(x + 330, 62 + boost, 70);
     }
     return;
   }
 
-  if (section.type === "spikes") {
-    const count = activeMode === "easy"
-      ? 1 + (pattern === 2 ? 1 : 0)
-      : Math.min(mode.spikeCount, pattern + 1);
-
+  if (type === "spikes") {
+    const count = Math.min(mode.spikeCount, pattern + 1);
     addSpikeRow(x + 175, count);
     return;
   }
 
-  if (section.type === "saws") {
+  if (type === "saws") {
     const count = pattern === 0 ? 1 : 2;
 
     for (let i = 0; i < count; i++) {
@@ -587,7 +589,7 @@ function makeChunk(x) {
     return;
   }
 
-  if (section.type === "lasers") {
+  if (type === "lasers") {
     const count = pattern === 2 ? 2 : 1;
     const laserHeight = 88 + pattern * 5;
 
