@@ -258,17 +258,20 @@ const BEST_PREFIX = "pulseRunnerChallengeBestV2_";
 const SETTINGS_KEY = "pulseRunnerSettingsV2";
 
 const modes = {
-  hard: {
-    title: "LEVEL 1 · HARD",
-    baseSpeed: 360,
-    speedRamp: 15,
-    obstacleEvery: 1,
-    gapWidth: 175,
-    spikeCount: 3,
+  easy: {
+    title: "LEVEL 3 · EASY",
+    baseSpeed: 290,
+    speedRamp: 7,
+    obstacleEvery: 3,
+    gapWidth: 125,
+    spikeCount: 1,
     movingSaws: false,
     timedLasers: false,
-    color: "#ff6b6b",
-    root: 185
+    patternOffset: 0,
+    blockBoost: 0,
+    route: ["blocks", "blocks", "steps", "spikes", "lasers", "gaps"],
+    color: "#45f0c5",
+    root: 220
   },
   medium: {
     title: "LEVEL 2 · MEDIUM",
@@ -279,23 +282,29 @@ const modes = {
     spikeCount: 2,
     movingSaws: false,
     timedLasers: false,
+    patternOffset: 1,
+    blockBoost: 4,
+    route: ["blocks", "steps", "spikes", "saws", "lasers", "gaps"],
     color: "#63d8ff",
     root: 207
   },
-  easy: {
-    title: "LEVEL 3 · EASY",
-    baseSpeed: 290,
-    speedRamp: 7,
-    obstacleEvery: 3,
-    gapWidth: 125,
-    spikeCount: 1,
+  hard: {
+    title: "LEVEL 1 · HARD",
+    baseSpeed: 360,
+    speedRamp: 15,
+    obstacleEvery: 1,
+    gapWidth: 175,
+    spikeCount: 3,
     movingSaws: false,
     timedLasers: false,
-    color: "#45f0c5",
-    root: 220
+    patternOffset: 2,
+    blockBoost: 8,
+    route: ["steps", "spikes", "blocks", "saws", "lasers", "gaps"],
+    color: "#ff6b6b",
+    root: 185
   },
   unbeatable: {
-    title: "UNBEATABLE · EXTREME",
+    title: "UNBEATABLE · TRY YOUR HARDEST",
     baseSpeed: 425,
     speedRamp: 22,
     obstacleEvery: 1,
@@ -303,6 +312,9 @@ const modes = {
     spikeCount: 3,
     movingSaws: true,
     timedLasers: true,
+    patternOffset: 1,
+    blockBoost: 12,
+    route: ["blocks", "spikes", "saws", "lasers", "steps", "gaps"],
     color: "#ff64db",
     root: 164
   }
