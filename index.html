@@ -996,6 +996,7 @@ function startGame(modeId = selectedMode) {
   beat = 0;
   runRecorded = false;
   lastCoinReward = 0;
+  trailParticles = [];
   ghostRun = [{ x: 0, y: player.y }];
 
   ensureWorld();
@@ -1295,6 +1296,21 @@ function update(dt) {
   speed = currentSpeed * speedMultiplier;
 
   worldX += speed * dt;
+  trailParticles.push({
+  x: player.x + 5,
+  y: player.y + player.size / 2,
+  life: 0.32,
+  maxLife: 0.32,
+  size: 5 + Math.random() * 3,
+  color: mode.color
+});
+
+for (const particle of trailParticles) {
+  particle.x -= speed * dt;
+  particle.life -= dt;
+}
+
+trailParticles = trailParticles.filter(particle => particle.life > 0);
   ensureWorld();
 
   for (const object of objects) {
@@ -1518,6 +1534,20 @@ function draw() {
       ctx.globalAlpha = 1;
     }
   }
+  {
+  for (const particle of trailParticles) {
+  const fade = particle.life / particle.maxLife;
+
+  ctx.save();
+  ctx.globalAlpha = fade * 0.7;
+  ctx.fillStyle = particle.color;
+  ctx.shadowColor = particle.color;
+  ctx.shadowBlur = 12 * fade;
+  ctx.beginPath();
+  ctx.arc(particle.x, particle.y, particle.size * fade, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
 
   const ghostY = ghostYAt(worldX);
 
