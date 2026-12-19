@@ -21,10 +21,7 @@
     h1 { margin: 0 0 8px; letter-spacing: .12em; }
     p { color: #bac4e4; }
 
-    .game-frame {
-      position: relative;
-      width: 100%;
-    }
+    .game-frame { position: relative; width: 100%; }
 
     canvas {
       display: block;
@@ -38,31 +35,26 @@
     .hint { font-size: 14px; line-height: 1.6; }
 
     .overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  border-radius: 0;
-  background: #060916ee;
-  text-align: center;
-}
-
-    .overlay[hidden], .pause-button[hidden] {
-      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: #060916eF;
+      text-align: center;
     }
 
-    #settingsOverlay { z-index: 4; }
+    .overlay[hidden] { display: none; }
 
     .panel {
-      width: min(560px, 100%);
-      max-height: 100%;
+      width: min(580px, 100%);
+      max-height: 92vh;
       overflow-y: auto;
       padding: 22px;
       border: 1px solid #45527b;
       border-radius: 16px;
-      background: #111a32f2;
+      background: #111a32f5;
       box-shadow: 0 18px 60px #0008;
     }
 
@@ -86,7 +78,8 @@
       cursor: pointer;
     }
 
-    button:hover { filter: brightness(1.1); }
+    button:hover:not(:disabled) { filter: brightness(1.1); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
 
     button.secondary {
       background: #344365;
@@ -114,16 +107,30 @@
       color: #08131c;
     }
 
-    .pause-button {
-      position: absolute;
-      z-index: 1;
-      top: 16px;
-      right: 16px;
-      padding: 9px 13px;
+    .menu-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .menu-actions button { margin: 0; }
+
+    .game-button {
+      position: fixed;
+      z-index: 5;
+      top: 14px;
+      padding: 8px 11px;
       border: 1px solid #ffffff55;
       background: #101a35e8;
       color: #fff;
+      font-size: 14px;
     }
+
+    .game-button[hidden] { display: none; }
+    #pauseButton { right: 14px; }
+    #shopIcon { right: 104px; }
+    #leaderboardIcon { left: 14px; }
 
     .setting {
       margin: 18px 0;
@@ -155,8 +162,53 @@
       color: #fff;
     }
 
+    .shop-list, .leader-list {
+      display: grid;
+      gap: 9px;
+      margin: 16px 0;
+      text-align: left;
+    }
+
+    .shop-card, .leader-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid #394a70;
+      border-radius: 10px;
+      background: #17223d;
+    }
+
+    .shop-card p {
+      margin: 4px 0 0;
+      font-size: 13px;
+    }
+
+    .shop-card button {
+      flex: 0 0 auto;
+      min-width: 108px;
+    }
+
+    .leader-row {
+      display: grid;
+      grid-template-columns: 40px 1fr auto;
+    }
+
+    .leader-rank {
+      color: #45f0c5;
+      font-weight: 800;
+    }
+
+    .leader-date {
+      color: #a9b6d5;
+      font-size: 12px;
+    }
+
     @media (max-width: 560px) {
       .mode-list { grid-template-columns: 1fr; }
+      .panel { padding: 16px; }
+      .leader-row { grid-template-columns: 32px 1fr auto; }
     }
   </style>
 </head>
@@ -168,30 +220,29 @@
   <div class="game-frame">
     <canvas id="game" width="1000" height="420"></canvas>
 
-    <button id="pauseButton" class="pause-button" hidden>Ⅱ Pause</button>
+    <button id="leaderboardIcon" class="game-button" hidden>🏆 Scores</button>
+    <button id="shopIcon" class="game-button" hidden>🛒 Shop</button>
+    <button id="pauseButton" class="game-button" hidden>Ⅱ Pause</button>
 
     <div id="menuOverlay" class="overlay">
       <div class="panel">
         <h2 id="menuTitle">PULSE RUNNER</h2>
-        <p id="menuMessage">Choose your challenge, then press Start.</p>
+        <p id="menuMessage">Choose a challenge, then press Start.</p>
+        <p>Coins: <strong id="menuCoinCount">0</strong></p>
 
-          <div id="modeList" class="mode-list">
-  <button class="mode-button selected" data-mode="easy">
-  EASY
-  </button>
-  <button class="mode-button" data-mode="medium">
-   MEDIUM
-  </button>
-  <button class="mode-button" data-mode="hard">
-  HARD
-  </button>
-  <button class="mode-button" data-mode="unbeatable">
-    UNBEATABLE<br>TRY YOUR HARDEST
-  </button>
-</div>
+        <div id="modeList" class="mode-list">
+          <button class="mode-button" data-mode="easy">LEVEL 3<br>EASY</button>
+          <button class="mode-button" data-mode="medium">LEVEL 2<br>MEDIUM</button>
+          <button class="mode-button" data-mode="hard">LEVEL 1<br>HARD</button>
+          <button class="mode-button" data-mode="unbeatable">UNBEATABLE<br>TRY YOUR HARDEST</button>
+        </div>
 
-        <button id="mainButton">Start Game</button>
-        <button id="menuSettingsButton" class="secondary">Settings</button>
+        <div class="menu-actions">
+          <button id="mainButton">Start Game</button>
+          <button id="menuShopButton" class="secondary">🛒 Shop</button>
+          <button id="menuScoresButton" class="secondary">🏆 Leaderboard</button>
+          <button id="menuSettingsButton" class="secondary">Settings</button>
+        </div>
       </div>
     </div>
 
@@ -229,11 +280,29 @@
         <button id="closeSettingsButton" class="secondary">Done</button>
       </div>
     </div>
+
+    <div id="shopOverlay" class="overlay" hidden>
+      <div class="panel">
+        <h2>🛒 ABILITY SHOP</h2>
+        <p>Your coins: <strong id="shopCoinCount">0</strong></p>
+        <div id="shopList" class="shop-list"></div>
+        <button id="closeShopButton" class="secondary">Close Shop</button>
+      </div>
+    </div>
+
+    <div id="leaderboardOverlay" class="overlay" hidden>
+      <div class="panel">
+        <h2>🏆 LOCAL LEADERBOARD</h2>
+        <p>Your highest runs saved in this browser.</p>
+        <div id="leaderList" class="leader-list"></div>
+        <button id="closeLeaderboardButton" class="secondary">Close</button>
+      </div>
+    </div>
   </div>
 
   <p class="hint">
-    Space / ↑ / click / tap: jump · P: pause · M: music on/off · R: restart<br>
-    Hold jump briefly for a higher jump. Your best run is saved for each challenge.
+    Space / ↑ / click / tap: jump · P: pause · Q: slow time · M: music · R: restart<br>
+    Hold jump briefly for a higher jump. Ghost shows your best run for that challenge.
   </p>
 </main>
 
@@ -254,8 +323,12 @@ const totalLength = sectionLength * sectionCount;
 const fixedStep = 1 / 120;
 const gravity = 1700;
 const jumpVelocity = -660;
-const BEST_PREFIX = "pulseRunnerChallengeBestV2_";
-const SETTINGS_KEY = "pulseRunnerSettingsV2";
+
+const BEST_PREFIX = "pulseRunnerBestV3_";
+const COINS_KEY = "pulseRunnerCoinsV1";
+const ABILITIES_KEY = "pulseRunnerAbilitiesV1";
+const LEADERBOARD_KEY = "pulseRunnerLeaderboardV1";
+const SETTINGS_KEY = "pulseRunnerSettingsV3";
 
 const modes = {
   easy: {
@@ -269,9 +342,9 @@ const modes = {
     timedLasers: false,
     patternOffset: 0,
     blockBoost: 0,
-    route: ["blocks", "blocks", "steps", "spikes", "lasers", "gaps"],
-    color: "#45f0c5",
-    root: 220
+    reward: 40,
+    root: 220,
+    route: ["blocks", "steps", "spikes", "spikes", "lasers", "gaps"]
   },
   medium: {
     title: "LEVEL 2 · MEDIUM",
@@ -284,9 +357,9 @@ const modes = {
     timedLasers: false,
     patternOffset: 1,
     blockBoost: 4,
-    route: ["blocks", "steps", "spikes", "saws", "lasers", "gaps"],
-    color: "#63d8ff",
-    root: 207
+    reward: 75,
+    root: 207,
+    route: ["blocks", "steps", "spikes", "saws", "lasers", "gaps"]
   },
   hard: {
     title: "LEVEL 1 · HARD",
@@ -299,9 +372,9 @@ const modes = {
     timedLasers: false,
     patternOffset: 2,
     blockBoost: 8,
-    route: ["steps", "spikes", "blocks", "saws", "lasers", "gaps"],
-    color: "#ff6b6b",
-    root: 185
+    reward: 120,
+    root: 185,
+    route: ["steps", "spikes", "blocks", "saws", "lasers", "gaps"]
   },
   unbeatable: {
     title: "UNBEATABLE · TRY YOUR HARDEST",
@@ -314,19 +387,26 @@ const modes = {
     timedLasers: true,
     patternOffset: 1,
     blockBoost: 12,
-    route: ["blocks", "spikes", "saws", "lasers", "steps", "gaps"],
-    color: "#ff64db",
-    root: 164
+    reward: 250,
+    root: 164,
+    route: ["blocks", "spikes", "saws", "lasers", "steps", "gaps"]
   }
 };
 
 const sections = [
-  { name: "NEON CITY", type: "blocks", sky: "#101a35", ground: "#39e8c2", accent: "#8a7dff", root: 220 },
-  { name: "CRYSTAL CAVES", type: "steps", sky: "#10243a", ground: "#63d8ff", accent: "#b27dff", root: 196 },
-  { name: "EMBER RUINS", type: "spikes", sky: "#351b28", ground: "#ff945e", accent: "#ff5278", root: 174 },
-  { name: "SAW WORKS", type: "saws", sky: "#25202d", ground: "#ffd15c", accent: "#ff8c42", root: 185 },
-  { name: "SKY CIRCUIT", type: "lasers", sky: "#142a42", ground: "#f6ed78", accent: "#4cf0d5", root: 247 },
-  { name: "THE VOID", type: "gaps", sky: "#211633", ground: "#ff64db", accent: "#72a5ff", root: 164 }
+  { name: "NEON CITY", sky: "#101a35", ground: "#39e8c2", accent: "#8a7dff", root: 220 },
+  { name: "CRYSTAL CAVES", sky: "#10243a", ground: "#63d8ff", accent: "#b27dff", root: 196 },
+  { name: "EMBER RUINS", sky: "#351b28", ground: "#ff945e", accent: "#ff5278", root: 174 },
+  { name: "SAW WORKS", sky: "#25202d", ground: "#ffd15c", accent: "#ff8c42", root: 185 },
+  { name: "SKY CIRCUIT", sky: "#142a42", ground: "#f6ed78", accent: "#4cf0d5", root: 247 },
+  { name: "THE VOID", sky: "#211633", ground: "#ff64db", accent: "#72a5ff", root: 164 }
+];
+
+const abilityCatalog = [
+  { id: "shield", name: "One-hit shield", price: 100, description: "Survive one obstacle hit per run." },
+  { id: "doubleJump", name: "Double jump", price: 150, description: "Jump once more while airborne." },
+  { id: "slowTime", name: "Slow time", price: 180, description: "Press Q to slow the course briefly." },
+  { id: "coinBonus", name: "Coin bonus", price: 220, description: "Earn 30% more coins when you win." }
 ];
 
 const player = {
@@ -339,11 +419,16 @@ const player = {
 
 const menuOverlay = document.querySelector("#menuOverlay");
 const settingsOverlay = document.querySelector("#settingsOverlay");
+const shopOverlay = document.querySelector("#shopOverlay");
+const leaderboardOverlay = document.querySelector("#leaderboardOverlay");
 const menuTitle = document.querySelector("#menuTitle");
 const menuMessage = document.querySelector("#menuMessage");
 const mainButton = document.querySelector("#mainButton");
-const pauseButton = document.querySelector("#pauseButton");
 const modeButtons = [...document.querySelectorAll(".mode-button")];
+
+const pauseButton = document.querySelector("#pauseButton");
+const shopIcon = document.querySelector("#shopIcon");
+const leaderboardIcon = document.querySelector("#leaderboardIcon");
 
 const speedSetting = document.querySelector("#speedSetting");
 const speedOutput = document.querySelector("#speedOutput");
@@ -353,19 +438,20 @@ const volumeOutput = document.querySelector("#volumeOutput");
 
 let selectedMode = "easy";
 let activeMode = "easy";
-let sectionIndex = 0;
-
 let worldX = 0;
 let objects = [];
 let floors = [{ x: 0, w: safeStart }];
 let nextChunk = safeStart;
-let speed = 360;
+let sectionIndex = 0;
+let speed = 290;
 let speedMultiplier = 0.9;
+
 let grounded = true;
 let jumpBuffer = 0;
 let coyoteTime = 0;
 let jumpHeld = false;
 let jumpHoldTime = 0;
+let airJumpAvailable = false;
 
 let playing = false;
 let paused = false;
@@ -373,10 +459,23 @@ let crashed = false;
 let won = false;
 let sectionFlash = 0;
 let menuState = "start";
+let slowTimeLeft = 0;
+let slowTimeCooldown = 0;
+let invulnerability = 0;
+let shieldUsed = false;
+let runRecorded = false;
+let lastCoinReward = 0;
 
-let ghostRun = [];
+let ghostRun = [];\
+let trailParticles = [];
 let bestGhost = null;
 let bestDistance = 0;
+
+let coins = readNumber(COINS_KEY, 0);
+let ownedAbilities = readObject(ABILITIES_KEY, "owned");
+let equippedAbilities = readObject(ABILITIES_KEY, "equipped");
+let leaderboard = readLeaderboard();
+let shopReturnToPlay = false;
 
 let audio = null;
 let musicTimer = null;
@@ -388,6 +487,61 @@ let beat = 0;
 let lastTime = null;
 let accumulator = 0;
 
+function readNumber(key, fallback) {
+  try {
+    const value = Number(localStorage.getItem(key));
+    return Number.isFinite(value) ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function readObject(key, property) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return value && value[property] && typeof value[property] === "object"
+      ? value[property]
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+function readLeaderboard() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LEADERBOARD_KEY));
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCoins() {
+  try { localStorage.setItem(COINS_KEY, String(coins)); } catch {}
+  updateCoinLabels();
+}
+
+function saveAbilities() {
+  try {
+    localStorage.setItem(ABILITIES_KEY, JSON.stringify({
+      owned: ownedAbilities,
+      equipped: equippedAbilities
+    }));
+  } catch {}
+}
+
+function hasAbility(id) {
+  return Boolean(ownedAbilities[id] && equippedAbilities[id]);
+}
+
+function updateCoinLabels() {
+  document.querySelector("#menuCoinCount").textContent = coins;
+  document.querySelector("#shopCoinCount").textContent = coins;
+  document.querySelectorAll(".coin-count").forEach(el => {
+    el.textContent = coins;
+  });
+}
+
 function bestKey(modeId) {
   return `${BEST_PREFIX}${modeId}`;
 }
@@ -395,9 +549,7 @@ function bestKey(modeId) {
 function loadBestRun(modeId) {
   try {
     const saved = JSON.parse(localStorage.getItem(bestKey(modeId)));
-    if (!saved || !Array.isArray(saved.path)) {
-      return { distance: 0, path: null };
-    }
+    if (!saved || !Array.isArray(saved.path)) return { distance: 0, path: null };
 
     const path = saved.path.filter(point =>
       point &&
@@ -412,6 +564,20 @@ function loadBestRun(modeId) {
   } catch {
     return { distance: 0, path: null };
   }
+}
+
+function saveBestRun() {
+  if (worldX <= bestDistance || ghostRun.length < 2) return;
+
+  bestDistance = worldX;
+  bestGhost = ghostRun.slice();
+
+  try {
+    localStorage.setItem(
+      bestKey(activeMode),
+      JSON.stringify({ distance: bestDistance, path: bestGhost })
+    );
+  } catch {}
 }
 
 function loadSettings() {
@@ -458,28 +624,8 @@ function syncSettingsControls() {
   volumeOutput.value = `${Math.round(musicVolume * 1000)}%`;
 }
 
-function saveBestRun() {
-  if (worldX <= bestDistance || ghostRun.length < 2) return;
-
-  bestDistance = worldX;
-  bestGhost = ghostRun.slice();
-
-  try {
-    localStorage.setItem(
-      bestKey(activeMode),
-      JSON.stringify({ distance: bestDistance, path: bestGhost })
-    );
-  } catch {}
-}
-
 function addBlock(x, height, width) {
-  objects.push({
-    type: "block",
-    x,
-    y: groundY - height,
-    w: width,
-    h: height
-  });
+  objects.push({ type: "block", x, y: groundY - height, w: width, h: height });
 }
 
 function addHazard(type, x, y, w, h, extra = {}) {
@@ -506,7 +652,6 @@ function makeChunk(x) {
   const localChunk = Math.floor((x - area * sectionLength) / chunkSize);
   const pattern = (localChunk + mode.patternOffset) % 3;
 
-  // Leave some clear sections based on the selected difficulty.
   if (localChunk % mode.obstacleEvery !== 0) {
     floors.push({ x, w: chunkSize });
     return;
@@ -619,46 +764,197 @@ function ensureWorld() {
   floors = floors.filter(floor => floor.x + floor.w > worldX - 100);
 }
 
-function showMenu(state) {
-  menuState = state;
-
-  if (state === "playing") {
-    menuOverlay.hidden = true;
-    settingsOverlay.hidden = true;
-    pauseButton.hidden = false;
-    return;
-  }
-
-  pauseButton.hidden = true;
-  menuOverlay.hidden = false;
-
-  if (state === "start") {
-    menuTitle.textContent = "PULSE RUNNER";
-    menuMessage.textContent = "Choose your challenge, then press Start.";
-    mainButton.textContent = "Start Game";
-  } else if (state === "paused") {
-    menuTitle.textContent = "PAUSED";
-    menuMessage.textContent = "Your run is waiting.";
-    mainButton.textContent = "Resume";
-  } else if (state === "dead") {
-    menuTitle.textContent = "YOU DIED";
-    menuMessage.textContent =
-      `${modes[activeMode].title} · ${Math.floor(worldX / totalLength * 100)}% complete`;
-    mainButton.textContent = "Retry Challenge";
-  } else if (state === "won") {
-    menuTitle.textContent = "CHALLENGE COMPLETE!";
-    menuMessage.textContent = `You beat ${modes[activeMode].title}.`;
-    mainButton.textContent = "Play Again";
-  }
-}
-
 function updateModeButtons() {
   for (const button of modeButtons) {
     button.classList.toggle("selected", button.dataset.mode === selectedMode);
   }
 }
 
+function showMenu(state) {
+  menuState = state;
+
+  if (state === "playing") {
+    menuOverlay.hidden = true;
+    settingsOverlay.hidden = true;
+    shopOverlay.hidden = true;
+    leaderboardOverlay.hidden = true;
+    pauseButton.hidden = false;
+    shopIcon.hidden = false;
+    leaderboardIcon.hidden = false;
+    return;
+  }
+
+  pauseButton.hidden = true;
+  shopIcon.hidden = true;
+  leaderboardIcon.hidden = true;
+  menuOverlay.hidden = false;
+
+  if (state === "start") {
+    menuTitle.textContent = "PULSE RUNNER";
+    menuMessage.textContent = "Choose a challenge, then press Start.";
+    mainButton.textContent = "Start Game";
+  } else if (state === "paused") {
+    menuTitle.textContent = "PAUSED";
+    menuMessage.textContent = "Your run is waiting.";
+    mainButton.textContent = "Resume";
+  } else if (state === "dead") {
+    menuTitle.textContent = "RUN OVER";
+    menuMessage.textContent =
+      `${modes[activeMode].title} · ${Math.floor(worldX / totalLength * 100)}% complete`;
+    mainButton.textContent = "Retry Challenge";
+  } else if (state === "won") {
+    menuTitle.textContent = "CHALLENGE COMPLETE!";
+    menuMessage.textContent =
+      `You earned ${lastCoinReward} coins. Your balance is ${coins}.`;
+    mainButton.textContent = "Play Again";
+  }
+
+  updateCoinLabels();
+}
+
+function recordRun() {
+  if (runRecorded || worldX <= 0) return;
+  runRecorded = true;
+
+  const entry = {
+    mode: activeMode,
+    title: modes[activeMode].title,
+    distance: worldX,
+    percent: Math.min(100, Math.floor(worldX / totalLength * 100)),
+    date: new Date().toLocaleDateString()
+  };
+
+  leaderboard.push(entry);
+  leaderboard.sort((a, b) => b.distance - a.distance);
+  leaderboard = leaderboard.slice(0, 10);
+
+  try {
+    localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(leaderboard));
+  } catch {}
+}
+
+function renderLeaderboard() {
+  const list = document.querySelector("#leaderList");
+
+  if (leaderboard.length === 0) {
+    list.innerHTML = "<p>No runs recorded yet. Finish or crash a run to add a score.</p>";
+    return;
+  }
+
+  list.innerHTML = leaderboard.map((entry, index) => `
+    <div class="leader-row">
+      <span class="leader-rank">#${index + 1}</span>
+      <span>
+        <strong>${entry.title}</strong><br>
+        <span class="leader-date">${entry.date}</span>
+      </span>
+      <strong>${entry.percent}%</strong>
+    </div>
+  `).join("");
+}
+
+function openLeaderboard() {
+  const wasPlaying = playing;
+
+  if (wasPlaying) {
+    playing = false;
+    stopMusic();
+  }
+
+  leaderboardOverlay.dataset.resume = wasPlaying ? "yes" : "no";
+  leaderboardOverlay.hidden = false;
+  renderLeaderboard();
+}
+
+function closeLeaderboard() {
+  const resume = leaderboardOverlay.dataset.resume === "yes";
+  leaderboardOverlay.hidden = true;
+
+  if (resume) {
+    playing = true;
+    startMusic();
+  }
+}
+
+function renderShop() {
+  const list = document.querySelector("#shopList");
+
+  list.innerHTML = abilityCatalog.map(item => {
+    const owned = Boolean(ownedAbilities[item.id]);
+    const equipped = Boolean(equippedAbilities[item.id]);
+
+    let buttonText = `Buy · ${item.price} coins`;
+    let disabled = coins < item.price;
+
+    if (owned) {
+      buttonText = equipped ? "Equipped" : "Equip";
+      disabled = false;
+    }
+
+    return `
+      <div class="shop-card">
+        <div>
+          <strong>${item.name}</strong>
+          <p>${item.description}</p>
+        </div>
+        <button data-ability="${item.id}" ${disabled ? "disabled" : ""}>
+          ${buttonText}
+        </button>
+      </div>
+    `;
+  }).join("");
+
+  list.querySelectorAll("[data-ability]").forEach(button => {
+    button.addEventListener("click", () => {
+      const id = button.dataset.ability;
+      const item = abilityCatalog.find(entry => entry.id === id);
+      if (!item) return;
+
+      if (!ownedAbilities[id]) {
+        if (coins < item.price) return;
+        coins -= item.price;
+        ownedAbilities[id] = true;
+        equippedAbilities[id] = true;
+        saveCoins();
+      } else {
+        equippedAbilities[id] = !equippedAbilities[id];
+      }
+
+      saveAbilities();
+      renderShop();
+    });
+  });
+
+  updateCoinLabels();
+}
+
+let shopReturnToPlay = false;
+
+function openShop() {
+  shopReturnToPlay = playing;
+
+  if (playing) {
+    playing = false;
+    stopMusic();
+  }
+
+  shopOverlay.hidden = false;
+  renderShop();
+}
+
+function closeShop() {
+  shopOverlay.hidden = true;
+
+  if (shopReturnToPlay) {
+    playing = true;
+    startMusic();
+  }
+
+  shopReturnToPlay = false;
+}
+
 function startGame(modeId = selectedMode) {
+  recordRun();
   saveBestRun();
 
   activeMode = modeId;
@@ -672,14 +968,20 @@ function startGame(modeId = selectedMode) {
   objects = [];
   floors = [{ x: 0, w: safeStart }];
   nextChunk = safeStart;
-
   sectionIndex = 0;
   speed = modes[activeMode].baseSpeed;
+
   grounded = true;
   jumpBuffer = 0;
   coyoteTime = 0;
   jumpHeld = false;
   jumpHoldTime = 0;
+  airJumpAvailable = hasAbility("doubleJump");
+
+  slowTimeLeft = 0;
+  slowTimeCooldown = 0;
+  invulnerability = 0;
+  shieldUsed = false;
 
   player.y = groundY - player.size;
   player.vy = 0;
@@ -692,7 +994,8 @@ function startGame(modeId = selectedMode) {
   sectionFlash = 0;
   accumulator = 0;
   beat = 0;
-
+  runRecorded = false;
+  lastCoinReward = 0;
   ghostRun = [{ x: 0, y: player.y }];
 
   ensureWorld();
@@ -723,6 +1026,12 @@ function resumeGame() {
   showMenu("playing");
 }
 
+function activateSlowTime() {
+  if (!playing || !hasAbility("slowTime") || slowTimeCooldown > 0) return;
+  slowTimeLeft = 2.5;
+  slowTimeCooldown = 12;
+}
+
 function performMainAction() {
   if (menuState === "paused") {
     resumeGame();
@@ -737,7 +1046,7 @@ function keyHandler(event) {
   if (["Space", "ArrowUp", "KeyW"].includes(event.code)) {
     event.preventDefault();
 
-    if (!event.repeat && settingsOverlay.hidden) {
+    if (!event.repeat && settingsOverlay.hidden && shopOverlay.hidden && leaderboardOverlay.hidden) {
       if (menuState === "paused") {
         resumeGame();
       } else if (playing) {
@@ -756,6 +1065,8 @@ function keyHandler(event) {
     else if (paused) resumeGame();
   }
 
+  if (event.code === "KeyQ") activateSlowTime();
+
   if (event.code === "KeyM") {
     musicOn = !musicOn;
     if (musicOn) startMusic();
@@ -764,24 +1075,20 @@ function keyHandler(event) {
 
   if (event.code === "KeyR") startGame(activeMode);
 
-  if (event.code === "Escape" && !settingsOverlay.hidden) {
-    settingsOverlay.hidden = true;
+  if (event.code === "Escape") {
+    if (!settingsOverlay.hidden) settingsOverlay.hidden = true;
+    if (!shopOverlay.hidden) closeShop();
+    if (!leaderboardOverlay.hidden) closeLeaderboard();
   }
 }
 
 addEventListener("keydown", keyHandler);
 addEventListener("keyup", event => {
-  if (["Space", "ArrowUp", "KeyW"].includes(event.code)) {
-    jumpHeld = false;
-  }
+  if (["Space", "ArrowUp", "KeyW"].includes(event.code)) jumpHeld = false;
 });
 
 canvas.addEventListener("pointerdown", () => {
   if (playing) {
-    jumpHeld = true;
-    queueJump();
-  } else if (menuState !== "paused") {
-    startGame(selectedMode);
     jumpHeld = true;
     queueJump();
   }
@@ -792,16 +1099,22 @@ for (const button of modeButtons) {
   button.addEventListener("click", () => {
     selectedMode = button.dataset.mode;
     updateModeButtons();
-    menuMessage.textContent = `${modes[selectedMode].title} · Choose Start when ready.`;
+    menuMessage.textContent = `${modes[selectedMode].title} selected. Press Start when ready.`;
   });
 }
 
-document.querySelector("#mainButton").addEventListener("click", () => {
+mainButton.addEventListener("click", () => {
   if (menuState === "paused") resumeGame();
   else startGame(selectedMode);
 });
 
-document.querySelector("#pauseButton").addEventListener("click", pauseGame);
+pauseButton.addEventListener("click", pauseGame);
+shopIcon.addEventListener("click", openShop);
+leaderboardIcon.addEventListener("click", openLeaderboard);
+document.querySelector("#menuShopButton").addEventListener("click", openShop);
+document.querySelector("#menuScoresButton").addEventListener("click", openLeaderboard);
+document.querySelector("#closeShopButton").addEventListener("click", closeShop);
+document.querySelector("#closeLeaderboardButton").addEventListener("click", closeLeaderboard);
 
 document.querySelector("#menuSettingsButton").addEventListener("click", () => {
   settingsOverlay.hidden = false;
@@ -861,11 +1174,7 @@ function startMusic() {
     const note = root * Math.pow(2, step / 12);
 
     playTone(note, beat % 4 === 0 ? 0.15 : 0.07, 1);
-
-    if (beat % 4 === 0) {
-      playTone(root / 2, 0.12, 0.55);
-    }
-
+    if (beat % 4 === 0) playTone(root / 2, 0.12, 0.55);
     beat++;
   }, 180);
 }
@@ -882,17 +1191,14 @@ function playTone(frequency, duration, volumeScale = 1) {
 
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
+  const peak = Math.max(0.0001, musicVolume * volumeScale);
 
   oscillator.type = musicWave;
   oscillator.frequency.value = frequency;
 
-  const peak = Math.max(0.0001, musicVolume * volumeScale);
   gain.gain.setValueAtTime(0.0001, audio.currentTime);
   gain.gain.exponentialRampToValueAtTime(peak, audio.currentTime + 0.015);
-  gain.gain.exponentialRampToValueAtTime(
-    0.0001,
-    audio.currentTime + duration
-  );
+  gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + duration);
 
   oscillator.connect(gain);
   gain.connect(audio.destination);
@@ -912,11 +1218,12 @@ function hazardIsActive(object) {
   return ((worldX + object.phase) % object.period) < object.activeFor;
 }
 
-function die() {
+function finishRun() {
   if (!playing) return;
 
   ghostRun.push({ x: worldX, y: player.y });
   saveBestRun();
+  recordRun();
 
   crashed = true;
   playing = false;
@@ -926,18 +1233,52 @@ function die() {
   showMenu("dead");
 }
 
+function handleHit() {
+  if (invulnerability > 0) return true;
+
+  if (hasAbility("shield") && !shieldUsed) {
+    shieldUsed = true;
+    invulnerability = 1.25;
+    return true;
+  }
+
+  finishRun();
+  return false;
+}
+
+function awardCoins() {
+  const mode = modes[activeMode];
+  const bonus = hasAbility("coinBonus") ? 1.3 : 1;
+  lastCoinReward = Math.round(mode.reward * bonus);
+  coins += lastCoinReward;
+  saveCoins();
+}
+
+function completeRun() {
+  if (!playing) return;
+
+  ghostRun.push({ x: worldX, y: player.y });
+  saveBestRun();
+  recordRun();
+  awardCoins();
+
+  playing = false;
+  won = true;
+  stopMusic();
+  showMenu("won");
+}
+
 function update(dt) {
   if (!playing) return;
 
   jumpBuffer = Math.max(0, jumpBuffer - dt);
   coyoteTime = Math.max(0, coyoteTime - dt);
+  slowTimeLeft = Math.max(0, slowTimeLeft - dt);
+  slowTimeCooldown = Math.max(0, slowTimeCooldown - dt);
+  invulnerability = Math.max(0, invulnerability - dt);
 
   const oldBottom = player.y + player.size;
-
-  const newSection = Math.min(
-    sectionCount - 1,
-    Math.floor(worldX / sectionLength)
-  );
+  const newSection = Math.min(sectionCount - 1, Math.floor(worldX / sectionLength));
 
   if (newSection !== sectionIndex) {
     sectionIndex = newSection;
@@ -947,12 +1288,11 @@ function update(dt) {
 
   const sectionProgress = (worldX % sectionLength) / sectionLength;
   const mode = modes[activeMode];
+  let currentSpeed = mode.baseSpeed + sectionIndex * mode.speedRamp +
+    sectionProgress * mode.speedRamp;
 
-  speed = (
-    mode.baseSpeed +
-    sectionIndex * mode.speedRamp +
-    sectionProgress * mode.speedRamp
-  ) * speedMultiplier;
+  if (slowTimeLeft > 0) currentSpeed *= 0.52;
+  speed = currentSpeed * speedMultiplier;
 
   worldX += speed * dt;
   ensureWorld();
@@ -983,7 +1323,6 @@ function update(dt) {
     h: player.size
   };
 
-  // Blocks can be landed on from above. Side impacts are deadly.
   for (const object of objects) {
     if (object.type !== "block") continue;
 
@@ -1001,8 +1340,9 @@ function update(dt) {
       player.vy = 0;
       playerWorld.y = player.y;
       grounded = true;
-    } else if (overlaps(playerWorld, object)) {
-      die();
+    } else if (invulnerability <= 0 && overlaps(playerWorld, object)) {
+      const protectedByShield = handleHit();
+      if (!protectedByShield) return;
       return;
     }
   }
@@ -1027,49 +1367,56 @@ function update(dt) {
 
   playerWorld.y = player.y;
 
-  for (const object of objects) {
-    if (object.type === "block" || !hazardIsActive(object)) continue;
+  if (invulnerability <= 0) {
+    for (const object of objects) {
+      if (object.type === "block" || !hazardIsActive(object)) continue;
 
-    const hitbox = object.type === "spike"
-      ? {
-          x: object.x + 5,
-          y: object.y + 8,
-          w: object.w - 10,
-          h: object.h - 8
-        }
-      : object;
+      const hitbox = object.type === "spike"
+        ? {
+            x: object.x + 5,
+            y: object.y + 8,
+            w: object.w - 10,
+            h: object.h - 8
+          }
+        : object;
 
-    if (overlaps(playerWorld, hitbox)) {
-      die();
-      return;
+      if (overlaps(playerWorld, hitbox)) {
+        const protectedByShield = handleHit();
+        if (!protectedByShield) return;
+        return;
+      }
     }
   }
 
   if (player.y > H + 45) {
-    die();
+    finishRun();
     return;
   }
 
-  if (grounded) coyoteTime = 0.12;
+  if (grounded) {
+    coyoteTime = 0.12;
+    airJumpAvailable = hasAbility("doubleJump");
+  }
 
-  if (jumpBuffer > 0 && (grounded || coyoteTime > 0)) {
-    player.vy = jumpVelocity;
-    grounded = false;
-    jumpBuffer = 0;
-    coyoteTime = 0;
-    jumpHoldTime = 0;
+  if (jumpBuffer > 0) {
+    if (grounded || coyoteTime > 0) {
+      player.vy = jumpVelocity;
+      grounded = false;
+      jumpBuffer = 0;
+      coyoteTime = 0;
+      jumpHoldTime = 0;
+      airJumpAvailable = hasAbility("doubleJump");
+    } else if (hasAbility("doubleJump") && airJumpAvailable) {
+      player.vy = jumpVelocity * 0.92;
+      jumpBuffer = 0;
+      jumpHoldTime = 0;
+      airJumpAvailable = false;
+    }
   }
 
   ghostRun.push({ x: worldX, y: player.y });
 
-  if (worldX >= totalLength) {
-    playing = false;
-    won = true;
-    saveBestRun();
-    stopMusic();
-    showMenu("won");
-  }
-
+  if (worldX >= totalLength) completeRun();
   if (sectionFlash > 0) sectionFlash -= dt;
 }
 
@@ -1163,7 +1510,6 @@ function draw() {
       drawSaw(x, object);
     } else if (object.type === "laser" || object.type === "timedLaser") {
       const active = hazardIsActive(object);
-
       ctx.globalAlpha = active ? 1 : 0.22;
       ctx.fillStyle = active ? "#ff365f" : "#75809a";
       ctx.fillRect(x, object.y, object.w, object.h);
@@ -1186,6 +1532,7 @@ function draw() {
   ctx.save();
   ctx.translate(player.x + player.size / 2, player.y + player.size / 2);
   if (!grounded) ctx.rotate(player.rotation);
+  ctx.globalAlpha = invulnerability > 0 && Math.floor(worldX / 12) % 2 === 0 ? 0.4 : 1;
   ctx.fillStyle = "#f8f7ff";
   ctx.fillRect(-player.size / 2, -player.size / 2, player.size, player.size);
   ctx.fillStyle = section.accent;
@@ -1197,7 +1544,6 @@ function draw() {
   ctx.fillStyle = "#fff";
   ctx.font = "bold 16px system-ui";
   ctx.fillText(`${mode.title} · ${section.name}`, 22, 30);
-
   ctx.textAlign = "right";
   ctx.fillText(`${percent}%`, W - 22, 30);
   ctx.textAlign = "left";
@@ -1212,6 +1558,17 @@ function draw() {
     ctx.fillStyle = "#60f4ff";
     ctx.font = "bold 12px system-ui";
     ctx.fillText(`BEST GHOST · ${bestPercent}%`, 22, 68);
+  }
+
+  if (hasAbility("slowTime")) {
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 12px system-ui";
+    const slowText = slowTimeLeft > 0
+      ? `SLOW TIME ${slowTimeLeft.toFixed(1)}s`
+      : slowTimeCooldown > 0
+        ? `SLOW READY IN ${slowTimeCooldown.toFixed(0)}s`
+        : "Q · SLOW TIME READY";
+    ctx.fillText(slowText, 22, 88);
   }
 
   if (sectionFlash > 0 && playing) {
@@ -1246,6 +1603,7 @@ for (const button of modeButtons) {
 }
 
 syncSettingsControls();
+updateCoinLabels();
 showMenu("start");
 requestAnimationFrame(frame);
 </script>
