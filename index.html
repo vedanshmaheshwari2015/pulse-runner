@@ -175,14 +175,20 @@
         <h2 id="menuTitle">PULSE RUNNER</h2>
         <p id="menuMessage">Choose your challenge, then press Start.</p>
 
-        <div id="modeList" class="mode-list">
-          <button class="mode-button selected" data-mode="hard">LEVEL 1<br>HARD</button>
-          <button class="mode-button" data-mode="medium">LEVEL 2<br>MEDIUM</button>
-          <button class="mode-button" data-mode="easy">LEVEL 3<br>EASY</button>
-          <button class="mode-button" data-mode="unbeatable">
-  UNBEATABLE<br>TRY YOUR HARDEST
-</button>
-        </div>
+          <div id="modeList" class="mode-list">
+  <button class="mode-button selected" data-mode="easy">
+  EASY
+  </button>
+  <button class="mode-button" data-mode="medium">
+   MEDIUM
+  </button>
+  <button class="mode-button" data-mode="hard">
+  HARD
+  </button>
+  <button class="mode-button" data-mode="unbeatable">
+    UNBEATABLE<br>TRY YOUR HARDEST
+  </button>
+</div>
 
         <button id="mainButton">Start Game</button>
         <button id="menuSettingsButton" class="secondary">Settings</button>
@@ -333,8 +339,8 @@ const musicVoice = document.querySelector("#musicVoice");
 const volumeSetting = document.querySelector("#volumeSetting");
 const volumeOutput = document.querySelector("#volumeOutput");
 
-let selectedMode = "hard";
-let activeMode = "hard";
+let selectedMode = "easy";
+let activeMode = "easy";
 let sectionIndex = 0;
 
 let worldX = 0;
