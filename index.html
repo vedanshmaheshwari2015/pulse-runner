@@ -1,267 +1,347 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pulse Runner</title>
-<style>
-* { box-sizing: border-box; }
-body {
-margin: 0;
-min-height: 100vh;
-display: grid;
-place-items: center;
-background: #080b18;
-color: #f4f6ff;
-font: 16px system-ui, sans-serif;
-}
-main { width: min(1000px, 96vw); }
-h1 { margin: 0 0 8px; letter-spacing: .12em; }
-p { color: #bac4e4; }
-.game-frame { position: relative; width: 100%; }
-canvas {
-display: block;
-width: 100%;
-border: 2px solid #45527b;
-border-radius: 12px;
-background: #10162b;
-touch-action: manipulation;
-}
-.hint { font-size: 14px; line-height: 1.6; }
-.overlay {
-position: fixed;
-inset: 0;
-z-index: 20;
-display: grid;
-place-items: center;
-padding: 18px;
-background: #060916eF;
-text-align: center;
-}
-.overlay[hidden] { display: none; }
-.panel {
-width: min(580px, 100%);
-max-height: 92vh;
-overflow-y: auto;
-padding: 22px;
-border: 1px solid #45527b;
-border-radius: 16px;
-background: #111a32f5;
-box-shadow: 0 18px 60px #0008;
-}
-.panel h2 {
-margin: 0 0 10px;
-color: #45f0c5;
-letter-spacing: .06em;
-}
-.panel p { margin: 0 0 16px; }
-button, select, input { font: inherit; }
-button {
-border: 0;
-border-radius: 10px;
-padding: 10px 14px;
-background: #45f0c5;
-color: #08131c;
-font-weight: 750;
-cursor: pointer;
-}
-button:hover:not(:disabled) { filter: brightness(1.1); }
-button:disabled { opacity: .5; cursor: not-allowed; }
-button.secondary {
-background: #344365;
-color: #fff;
-}
-.mode-list {
-display: grid;
-grid-template-columns: repeat(2, minmax(0, 1fr));
-gap: 9px;
-margin: 16px 0;
-}
-.mode-button {
-min-height: 62px;
-border: 1px solid #53658d;
-background: #263454;
-color: #fff;
-line-height: 1.35;
-}
-.mode-button.selected {
-border-color: #45f0c5;
-background: #45f0c5;
-color: #08131c;
-}
-.menu-actions {
-display: flex;
-flex-wrap: wrap;
-justify-content: center;
-gap: 8px;
-}
-.menu-actions button { margin: 0; }
-.game-button {
-position: fixed;
-z-index: 5;
-top: 14px;
-padding: 8px 11px;
-border: 1px solid #ffffff55;
-background: #101a35e8;
-color: #fff;
-font-size: 14px;
-}
-.game-button[hidden] { display: none; }
-#pauseButton { right: 14px; }
-#shopIcon { right: 104px; }
-#leaderboardIcon { left: 14px; }
-.setting {
-margin: 18px 0;
-text-align: left;
-}
-.setting label {
-display: flex;
-justify-content: space-between;
-gap: 12px;
-margin-bottom: 7px;
-color: #f4f6ff;
-font-weight: 650;
-}
-.setting output { color: #45f0c5; }
-.setting input[type="range"] {
-width: 100%;
-accent-color: #45f0c5;
-}
-.setting select {
-width: 100%;
-padding: 10px;
-border: 1px solid #45527b;
-border-radius: 8px;
-background: #0b1020;
-color: #fff;
-}
-.shop-list, .leader-list {
-display: grid;
-gap: 9px;
-margin: 16px 0;
-text-align: left;
-}
-.shop-card, .leader-row {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 12px;
-padding: 12px;
-border: 1px solid #394a70;
-border-radius: 10px;
-background: #17223d;
-}
-.shop-card p {
-margin: 4px 0 0;
-font-size: 13px;
-}
-.shop-card button {
-flex: 0 0 auto;
-min-width: 108px;
-}
-.leader-row {
-display: grid;
-grid-template-columns: 40px 1fr auto;
-}
-.leader-rank {
-color: #45f0c5;
-font-weight: 800;
-}
-.leader-date {
-color: #a9b6d5;
-font-size: 12px;
-}
-@media (max-width: 560px) {
-.mode-list { grid-template-columns: 1fr; }
-.panel { padding: 16px; }
-.leader-row { grid-template-columns: 32px 1fr auto; }
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pulse Runner</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #080b18;
+      color: #f4f6ff;
+      font: 16px system-ui, sans-serif;
+    }
+
+    main { width: min(1000px, 96vw); }
+    h1 { margin: 0 0 8px; letter-spacing: .12em; }
+    p { color: #bac4e4; }
+    .game-frame { position: relative; width: 100%; }
+
+    canvas {
+      display: block;
+      width: 100%;
+      border: 2px solid #45527b;
+      border-radius: 12px;
+      background: #10162b;
+      touch-action: manipulation;
+    }
+
+    .hint { font-size: 14px; line-height: 1.6; }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: #060916eF;
+      text-align: center;
+    }
+
+    .overlay[hidden] { display: none; }
+
+    .panel {
+      width: min(580px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 22px;
+      border: 1px solid #45527b;
+      border-radius: 16px;
+      background: #111a32f5;
+      box-shadow: 0 18px 60px #0008;
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      color: #45f0c5;
+      letter-spacing: .06em;
+    }
+
+    .panel p { margin: 0 0 16px; }
+    button, select, input { font: inherit; }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      background: #45f0c5;
+      color: #08131c;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) { filter: brightness(1.1); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+
+    button.secondary {
+      background: #344365;
+      color: #fff;
+    }
+
+    .mode-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin: 16px 0;
+    }
+
+    .mode-button {
+      min-height: 62px;
+      border: 1px solid #53658d;
+      background: #263454;
+      color: #fff;
+      line-height: 1.35;
+    }
+
+    .mode-button.selected {
+      border-color: #45f0c5;
+      background: #45f0c5;
+      color: #08131c;
+    }
+
+    .menu-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .menu-actions button { margin: 0; }
+
+    .game-button {
+      position: fixed;
+      z-index: 5;
+      top: 14px;
+      padding: 8px 11px;
+      border: 1px solid #ffffff55;
+      background: #101a35e8;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .game-button[hidden] { display: none; }
+    #pauseButton { right: 14px; }
+    #shopIcon { right: 104px; }
+    #leaderboardIcon { left: 14px; }
+
+    .setting {
+      margin: 18px 0;
+      text-align: left;
+    }
+
+    .setting label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 7px;
+      color: #f4f6ff;
+      font-weight: 650;
+    }
+
+    .setting output { color: #45f0c5; }
+
+    .setting input[type="range"] {
+      width: 100%;
+      accent-color: #45f0c5;
+    }
+
+    .setting select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #45527b;
+      border-radius: 8px;
+      background: #0b1020;
+      color: #fff;
+    }
+
+    .shop-list, .leader-list {
+      display: grid;
+      gap: 9px;
+      margin: 16px 0;
+      text-align: left;
+    }
+
+    .shop-card, .leader-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid #394a70;
+      border-radius: 10px;
+      background: #17223d;
+    }
+
+    .shop-card p {
+      margin: 4px 0 0;
+      font-size: 13px;
+    }
+
+    .shop-card button {
+      flex: 0 0 auto;
+      min-width: 108px;
+    }
+
+    .leader-row {
+      display: grid;
+      grid-template-columns: 40px 1fr auto;
+    }
+
+    .leader-rank {
+      color: #45f0c5;
+      font-weight: 800;
+    }
+
+    .leader-date {
+      color: #a9b6d5;
+      font-size: 12px;
+    }
+
+    .leader-category h3 {
+      margin: 14px 0 4px;
+      color: #45f0c5;
+      font-size: 14px;
+    }
+
+    .leader-categories {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      margin: 14px 0;
+    }
+
+    .leader-category-button {
+      padding: 9px 6px;
+      background: #263454;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .leader-category-button.selected {
+      background: #45f0c5;
+      color: #08131c;
+    }
+
+    @media (max-width: 560px) {
+      .mode-list { grid-template-columns: 1fr; }
+      .panel { padding: 16px; }
+      .leader-row { grid-template-columns: 32px 1fr auto; }
+      .leader-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
 </head>
 <body>
 <main>
-<h1>PULSE RUNNER</h1>
-<p>Choose a challenge and test your timing.</p>
-<div class="game-frame">
-<canvas id="game" width="1000" height="420"></canvas>
-<button id="leaderboardIcon" class="game-button" hidden>🏆 Scores</button>
-<button id="shopIcon" class="game-button" hidden>🛒 Shop</button>
-<button id="pauseButton" class="game-button" hidden>Ⅱ Pause</button>
-<div id="menuOverlay" class="overlay">
-<div class="panel">
-<h2 id="menuTitle">PULSE RUNNER</h2>
-<p id="menuMessage">Choose a challenge, then press Start.</p>
-<p>Coins: <strong id="menuCoinCount">0</strong></p>
-<div id="modeList" class="mode-list">
-<button class="mode-button" data-mode="easy">LEVEL 3<br>EASY</button>
-<button class="mode-button" data-mode="medium">LEVEL 2<br>MEDIUM</button>
-<button class="mode-button" data-mode="hard">LEVEL 1<br>HARD</button>
-<button class="mode-button" data-mode="unbeatable">UNBEATABLE<br>TRY YOUR HARDEST</button>
-</div>
-<div class="menu-actions">
-<button id="mainButton">Start Game</button>
-<button id="menuShopButton" class="secondary">🛒 Shop</button>
-<button id="menuScoresButton" class="secondary">🏆 Leaderboard</button>
-<button id="menuSettingsButton" class="secondary">Settings</button>
-</div>
-</div>
-</div>
-<div id="settingsOverlay" class="overlay" hidden>
-<div class="panel">
-<h2>SETTINGS</h2>
-<div class="setting">
-<label for="speedSetting">
-<span>Game speed</span>
-<output id="speedOutput">0.90×</output>
-</label>
-<input id="speedSetting" type="range" min="0.70" max="1.20" step="0.05" value="0.90">
-</div>
-<div class="setting">
-<label for="musicVoice">Music voice</label>
-<select id="musicVoice">
-<option value="triangle">Soft pulse</option>
-<option value="sine">Smooth tone</option>
-<option value="square">Chiptune</option>
-<option value="sawtooth">Synth</option>
-</select>
-</div>
-<div class="setting">
-<label for="volumeSetting">
-<span>Music volume</span>
-<output id="volumeOutput">35%</output>
-</label>
-<input id="volumeSetting" type="range" min="0" max="0.10" step="0.005" value="0.035">
-</div>
-<button id="previewButton">Preview music</button>
-<button id="closeSettingsButton" class="secondary">Done</button>
-</div>
-</div>
-<div id="shopOverlay" class="overlay" hidden>
-<div class="panel">
-<h2>🛒 ABILITY SHOP</h2>
-<p>Your coins: <strong id="shopCoinCount">0</strong></p>
-<div id="shopList" class="shop-list"></div>
-<button id="closeShopButton" class="secondary">Close Shop</button>
-</div>
-</div>
-<div id="leaderboardOverlay" class="overlay" hidden>
-<div class="panel">
-<h2>🏆 LOCAL LEADERBOARD</h2>
-<p>Your highest runs saved in this browser.</p>
-<div id="leaderList" class="leader-list"></div>
-<button id="closeLeaderboardButton" class="secondary">Close</button>
-</div>
-</div>
-</div>
-<p class="hint">
-Space / ↑ / click / tap: jump · P: pause · Q: slow time · M: music · R: restart<br>
-Hold jump briefly for a higher jump. Ghost shows your best run for that challenge.
-</p>
+  <h1>PULSE RUNNER</h1>
+  <p>Choose a challenge and test your timing.</p>
+
+  <div class="game-frame">
+    <canvas id="game" width="1000" height="420"></canvas>
+
+    <button id="leaderboardIcon" class="game-button" hidden>🏆 Scores</button>
+    <button id="shopIcon" class="game-button" hidden>🛒 Shop</button>
+    <button id="pauseButton" class="game-button" hidden>Ⅱ Pause</button>
+
+    <div id="menuOverlay" class="overlay">
+      <div class="panel">
+        <h2 id="menuTitle">PULSE RUNNER</h2>
+        <p id="menuMessage">Choose a challenge, then press Start.</p>
+        <p>Coins: <strong id="menuCoinCount">0</strong></p>
+
+        <div id="modeList" class="mode-list">
+          <button class="mode-button" data-mode="easy">LEVEL 3<br>EASY</button>
+          <button class="mode-button" data-mode="medium">LEVEL 2<br>MEDIUM</button>
+          <button class="mode-button" data-mode="hard">LEVEL 1<br>HARD</button>
+          <button class="mode-button" data-mode="unbeatable">UNBEATABLE<br>TRY YOUR HARDEST</button>
+        </div>
+
+        <div class="menu-actions">
+          <button id="mainButton">Start Game</button>
+          <button id="menuShopButton" class="secondary">🛒 Shop</button>
+          <button id="menuScoresButton" class="secondary">🏆 Leaderboard</button>
+          <button id="menuSettingsButton" class="secondary">Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="settingsOverlay" class="overlay" hidden>
+      <div class="panel">
+        <h2>SETTINGS</h2>
+
+        <div class="setting">
+          <label for="speedSetting">
+            <span>Game speed</span>
+            <output id="speedOutput">0.90×</output>
+          </label>
+          <input id="speedSetting" type="range" min="0.70" max="1.20" step="0.05" value="0.90">
+        </div>
+
+        <div class="setting">
+          <label for="musicVoice">Music voice</label>
+          <select id="musicVoice">
+            <option value="triangle">Soft pulse</option>
+            <option value="sine">Smooth tone</option>
+            <option value="square">Chiptune</option>
+            <option value="sawtooth">Synth</option>
+          </select>
+        </div>
+
+        <div class="setting">
+          <label for="volumeSetting">
+            <span>Music volume</span>
+            <output id="volumeOutput">35%</output>
+          </label>
+          <input id="volumeSetting" type="range" min="0" max="0.10" step="0.005" value="0.035">
+        </div>
+
+        <button id="previewButton">Preview music</button>
+        <button id="closeSettingsButton" class="secondary">Done</button>
+      </div>
+    </div>
+
+    <div id="shopOverlay" class="overlay" hidden>
+      <div class="panel">
+        <h2>🛒 ABILITY SHOP</h2>
+        <p>Your coins: <strong id="shopCoinCount">0</strong></p>
+        <div id="shopList" class="shop-list"></div>
+        <button id="closeShopButton" class="secondary">Close Shop</button>
+      </div>
+    </div>
+
+    <div id="leaderboardOverlay" class="overlay" hidden>
+      <div class="panel">
+        <h2>🏆 WORLD LEADERBOARD</h2>
+        <p>Top ten runs for the selected challenge.</p>
+        <div id="leaderCategories" class="leader-categories">
+          <button class="leader-category-button selected" data-leader-mode="easy">Easy</button>
+          <button class="leader-category-button" data-leader-mode="medium">Medium</button>
+          <button class="leader-category-button" data-leader-mode="hard">Hard</button>
+          <button class="leader-category-button" data-leader-mode="unbeatable">Unbeatable</button>
+        </div>
+        <div id="leaderList" class="leader-list"></div>
+        <button id="closeLeaderboardButton" class="secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="hint">
+    Space / ↑ / click / tap: jump · P: pause · Q: slow time · M: music · R: restart<br>
+    Hold jump briefly for a higher jump. Ghost shows your best run for that challenge.
+  </p>
 </main>
+
 <script>
 "use strict";
+
 const canvas = document.querySelector("#game");
 const ctx = canvas.getContext("2d");
+
 const W = canvas.width;
 const H = canvas.height;
 const groundY = 330;
@@ -273,98 +353,108 @@ const totalLength = sectionLength * sectionCount;
 const fixedStep = 1 / 120;
 const gravity = 1700;
 const jumpVelocity = -660;
+
 const BEST_PREFIX = "pulseRunnerBestV3_";
 const COINS_KEY = "pulseRunnerCoinsV1";
 const ABILITIES_KEY = "pulseRunnerAbilitiesV1";
 const LEADERBOARD_KEY = "pulseRunnerLeaderboardV1";
 const SETTINGS_KEY = "pulseRunnerSettingsV3";
+// Add your Supabase project URL and publishable/anon key here for worldwide scores.
+const GLOBAL_SCORES_URL = "";
+const GLOBAL_SCORES_KEY = "";
+const GLOBAL_PLAYER_KEY = "pulseRunnerPlayerNameV1";
+
 const modes = {
-easy: {
-title: "LEVEL 3 · EASY",
-color: "#45f0c5",
-baseSpeed: 290,
-speedRamp: 7,
-obstacleEvery: 3,
-gapWidth: 125,
-spikeCount: 1,
-movingSaws: false,
-timedLasers: false,
-patternOffset: 0,
-blockBoost: 0,
-reward: 40,
-root: 220,
-route: ["blocks", "steps", "spikes", "spikes", "lasers", "gaps"]
-},
-medium: {
-title: "LEVEL 2 · MEDIUM",
-color: "#63d8ff",
-baseSpeed: 325,
-speedRamp: 10,
-obstacleEvery: 2,
-gapWidth: 150,
-spikeCount: 2,
-movingSaws: false,
-timedLasers: false,
-patternOffset: 1,
-blockBoost: 4,
-reward: 75,
-root: 207,
-route: ["blocks", "steps", "spikes", "saws", "lasers", "gaps"]
-},
-hard: {
-title: "LEVEL 1 · HARD",
-color: "#ff6b6b",
-baseSpeed: 360,
-speedRamp: 15,
-obstacleEvery: 1,
-gapWidth: 175,
-spikeCount: 3,
-movingSaws: false,
-timedLasers: false,
-patternOffset: 2,
-blockBoost: 8,
-reward: 120,
-root: 185,
-route: ["steps", "spikes", "blocks", "saws", "lasers", "gaps"]
-},
-unbeatable: {
-title: "UNBEATABLE · TRY YOUR HARDEST",
-color: "#ff64db",
-baseSpeed: 425,
-speedRamp: 22,
-obstacleEvery: 1,
-gapWidth: 205,
-spikeCount: 3,
-movingSaws: true,
-timedLasers: true,
-patternOffset: 1,
-blockBoost: 12,
-reward: 250,
-root: 164,
-route: ["blocks", "spikes", "saws", "lasers", "steps", "gaps"]
-}
+  easy: {
+    title: "LEVEL 3 · EASY",
+    color: "#45f0c5",
+    baseSpeed: 290,
+    speedRamp: 7,
+    obstacleEvery: 3,
+    gapWidth: 125,
+    spikeCount: 1,
+    movingSaws: false,
+    timedLasers: false,
+    patternOffset: 0,
+    blockBoost: 0,
+    reward: 40,
+    root: 220,
+    route: ["blocks", "steps", "spikes", "spikes", "lasers", "gaps"]
+  },
+  medium: {
+    title: "LEVEL 2 · MEDIUM",
+    color: "#63d8ff",
+    baseSpeed: 325,
+    speedRamp: 10,
+    obstacleEvery: 2,
+    gapWidth: 150,
+    spikeCount: 2,
+    movingSaws: false,
+    timedLasers: false,
+    patternOffset: 1,
+    blockBoost: 4,
+    reward: 75,
+    root: 207,
+    route: ["blocks", "steps", "spikes", "saws", "lasers", "gaps"]
+  },
+  hard: {
+    title: "LEVEL 1 · HARD",
+    color: "#ff6b6b",
+    baseSpeed: 360,
+    speedRamp: 15,
+    obstacleEvery: 1,
+    gapWidth: 175,
+    spikeCount: 3,
+    movingSaws: false,
+    timedLasers: false,
+    patternOffset: 2,
+    blockBoost: 8,
+    reward: 120,
+    root: 185,
+    route: ["steps", "spikes", "blocks", "saws", "lasers", "gaps"]
+  },
+  unbeatable: {
+    title: "UNBEATABLE · TRY YOUR HARDEST",
+    color: "#ff64db",
+    baseSpeed: 425,
+    speedRamp: 22,
+    obstacleEvery: 1,
+    gapWidth: 205,
+    spikeCount: 3,
+    movingSaws: true,
+    timedLasers: true,
+    patternOffset: 1,
+    blockBoost: 12,
+    reward: 250,
+    root: 164,
+    route: ["blocks", "spikes", "saws", "lasers", "steps", "gaps"]
+  }
 };
+
 const sections = [
-{ name: "NEON CITY", sky: "#101a35", ground: "#39e8c2", accent: "#8a7dff", root: 220 },
-{ name: "CRYSTAL CAVES", sky: "#10243a", ground: "#63d8ff", accent: "#b27dff", root: 196 },
-{ name: "EMBER RUINS", sky: "#351b28", ground: "#ff945e", accent: "#ff5278", root: 174 },
-{ name: "SAW WORKS", sky: "#25202d", ground: "#ffd15c", accent: "#ff8c42", root: 185 },
-{ name: "SKY CIRCUIT", sky: "#142a42", ground: "#f6ed78", accent: "#4cf0d5", root: 247 },
-{ name: "THE VOID", sky: "#211633", ground: "#ff64db", accent: "#72a5ff", root: 164 }
+  { name: "NEON CITY", sky: "#101a35", ground: "#39e8c2", accent: "#8a7dff", root: 220 },
+  { name: "CRYSTAL CAVES", sky: "#10243a", ground: "#63d8ff", accent: "#b27dff", root: 196 },
+  { name: "EMBER RUINS", sky: "#351b28", ground: "#ff945e", accent: "#ff5278", root: 174 },
+  { name: "SAW WORKS", sky: "#25202d", ground: "#ffd15c", accent: "#ff8c42", root: 185 },
+  { name: "SKY CIRCUIT", sky: "#142a42", ground: "#f6ed78", accent: "#4cf0d5", root: 247 },
+  { name: "THE VOID", sky: "#211633", ground: "#ff64db", accent: "#72a5ff", root: 164 }
 ];
+
 const abilityCatalog = [
-{ id: "shield", name: "One-hit shield", price: 100, description: "Survive one obstacle hit per run." },
-{ id: "doubleJump", name: "Double jump", price: 150, description: "Jump once more while airborne." },
-{ id: "slowTime", name: "Slow time", price: 180, description: "Press Q to slow the course briefly." },
-{ id: "coinBonus", name: "Coin bonus", price: 220, description: "Earn 30% more coins when you win." }
+  { id: "shield", name: "One-hit shield", price: 100, description: "Survive one obstacle hit per run." },
+  { id: "doubleJump", name: "Double jump", price: 150, description: "Jump once more while airborne." },
+  { id: "slowTime", name: "Slow time", price: 180, description: "Press Q to slow the course briefly." },
+  { id: "coinBonus", name: "Coin bonus", price: 220, description: "Earn 30% more coins when you win." }
 ];
+
 const player = {
-x: 150,
-y: groundY - 34,
-size: 34,
-vy: 0,
-rotation: 0
+  x: 150,
+  y: groundY - 34,
+  size: 34,
+  vy: 0,
+  rotation: 0
 };
+
 const menuOverlay = document.querySelector("#menuOverlay");
 const settingsOverlay = document.querySelector("#settingsOverlay");
 const shopOverlay = document.querySelector("#shopOverlay");
@@ -373,14 +463,17 @@ const menuTitle = document.querySelector("#menuTitle");
 const menuMessage = document.querySelector("#menuMessage");
 const mainButton = document.querySelector("#mainButton");
 const modeButtons = [...document.querySelectorAll(".mode-button")];
+
 const pauseButton = document.querySelector("#pauseButton");
 const shopIcon = document.querySelector("#shopIcon");
 const leaderboardIcon = document.querySelector("#leaderboardIcon");
+
 const speedSetting = document.querySelector("#speedSetting");
 const speedOutput = document.querySelector("#speedOutput");
 const musicVoice = document.querySelector("#musicVoice");
 const volumeSetting = document.querySelector("#volumeSetting");
 const volumeOutput = document.querySelector("#volumeOutput");
+
 let selectedMode = "easy";
 let activeMode = "easy";
 let worldX = 0;
@@ -390,12 +483,14 @@ let nextChunk = safeStart;
 let sectionIndex = 0;
 let speed = 290;
 let speedMultiplier = 0.9;
+
 let grounded = true;
 let jumpBuffer = 0;
 let coyoteTime = 0;
 let jumpHeld = false;
 let jumpHoldTime = 0;
 let airJumpAvailable = false;
+
 let playing = false;
 let paused = false;
 let crashed = false;
@@ -408,540 +503,753 @@ let invulnerability = 0;
 let shieldUsed = false;
 let runRecorded = false;
 let lastCoinReward = 0;
+
 let ghostRun = [];
 let trailParticles = [];
 let bestGhost = null;
 let bestDistance = 0;
+
 let coins = readNumber(COINS_KEY, 0);
 let ownedAbilities = readObject(ABILITIES_KEY, "owned");
 let equippedAbilities = readObject(ABILITIES_KEY, "equipped");
 let leaderboard = readLeaderboard();
+let selectedLeaderboardMode = "easy";
+let globalPlayerName = localStorage.getItem(GLOBAL_PLAYER_KEY);
+if (!globalPlayerName) {
+  globalPlayerName = `Runner${Math.floor(1000 + Math.random() * 9000)}`;
+  try { localStorage.setItem(GLOBAL_PLAYER_KEY, globalPlayerName); } catch {}
+}
 let shopReturnToPlay = false;
+
 let audio = null;
 let musicTimer = null;
 let musicOn = true;
 let musicWave = "triangle";
 let musicVolume = 0.035;
 let beat = 0;
+
 let lastTime = null;
 let accumulator = 0;
+
 function readNumber(key, fallback) {
-try {
-const value = Number(localStorage.getItem(key));
-return Number.isFinite(value) ? value : fallback;
-} catch {
-return fallback;
+  try {
+    const value = Number(localStorage.getItem(key));
+    return Number.isFinite(value) ? value : fallback;
+  } catch {
+    return fallback;
+  }
 }
-}
+
 function readObject(key, property) {
-try {
-const value = JSON.parse(localStorage.getItem(key));
-return value && value[property] && typeof value[property] === "object"
-? value[property]
-: {};
-} catch {
-return {};
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return value && value[property] && typeof value[property] === "object"
+      ? value[property]
+      : {};
+  } catch {
+    return {};
+  }
 }
-}
+
 function readLeaderboard() {
-try {
-const saved = JSON.parse(localStorage.getItem(LEADERBOARD_KEY));
-return Array.isArray(saved) ? saved : [];
-} catch {
-return [];
+  try {
+    const saved = JSON.parse(localStorage.getItem(LEADERBOARD_KEY));
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
 }
-}
+
 function saveCoins() {
-try { localStorage.setItem(COINS_KEY, String(coins)); } catch {}
-updateCoinLabels();
+  try { localStorage.setItem(COINS_KEY, String(coins)); } catch {}
+  updateCoinLabels();
 }
+
 function saveAbilities() {
-try {
-localStorage.setItem(ABILITIES_KEY, JSON.stringify({
-owned: ownedAbilities,
-equipped: equippedAbilities
-}));
-} catch {}
+  try {
+    localStorage.setItem(ABILITIES_KEY, JSON.stringify({
+      owned: ownedAbilities,
+      equipped: equippedAbilities
+    }));
+  } catch {}
 }
+
 function hasAbility(id) {
-return Boolean(ownedAbilities[id] && equippedAbilities[id]);
+  return Boolean(ownedAbilities[id] && equippedAbilities[id]);
 }
+
 function updateCoinLabels() {
-document.querySelector("#menuCoinCount").textContent = coins;
-document.querySelector("#shopCoinCount").textContent = coins;
-document.querySelectorAll(".coin-count").forEach(el => {
-el.textContent = coins;
-});
+  document.querySelector("#menuCoinCount").textContent = coins;
+  document.querySelector("#shopCoinCount").textContent = coins;
+  document.querySelectorAll(".coin-count").forEach(el => {
+    el.textContent = coins;
+  });
 }
+
 function bestKey(modeId) {
-return `${BEST_PREFIX}${modeId}`;
+  return `${BEST_PREFIX}${modeId}`;
 }
+
 function loadBestRun(modeId) {
-try {
-const saved = JSON.parse(localStorage.getItem(bestKey(modeId)));
-if (!saved || !Array.isArray(saved.path)) return { distance: 0, path: null };
-const path = saved.path.filter(point =>
-point &&
-Number.isFinite(point.x) &&
-Number.isFinite(point.y)
-);
-return {
-distance: Number(saved.distance) || 0,
-path: path.length ? path : null
-};
-} catch {
-return { distance: 0, path: null };
+  try {
+    const saved = JSON.parse(localStorage.getItem(bestKey(modeId)));
+    if (!saved || !Array.isArray(saved.path)) return { distance: 0, path: null };
+
+    const path = saved.path.filter(point =>
+      point &&
+      Number.isFinite(point.x) &&
+      Number.isFinite(point.y)
+    );
+
+    return {
+      distance: Number(saved.distance) || 0,
+      path: path.length ? path : null
+    };
+  } catch {
+    return { distance: 0, path: null };
+  }
 }
-}
+
 function saveBestRun() {
-if (worldX <= bestDistance || ghostRun.length < 2) return;
-bestDistance = worldX;
-bestGhost = ghostRun.slice();
-try {
-localStorage.setItem(
-bestKey(activeMode),
-JSON.stringify({ distance: bestDistance, path: bestGhost })
-);
-} catch {}
+  if (worldX <= bestDistance || ghostRun.length < 2) return;
+
+  bestDistance = worldX;
+  bestGhost = ghostRun.slice();
+
+  try {
+    localStorage.setItem(
+      bestKey(activeMode),
+      JSON.stringify({ distance: bestDistance, path: bestGhost })
+    );
+  } catch {}
 }
+
 function loadSettings() {
-try {
-const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
-if (!saved) return {};
-return {
-speedMultiplier: Number.isFinite(saved.speedMultiplier)
-? Math.min(1.2, Math.max(0.7, saved.speedMultiplier))
-: 0.9,
-musicWave: ["triangle", "sine", "square", "sawtooth"].includes(saved.musicWave)
-? saved.musicWave
-: "triangle",
-musicVolume: Number.isFinite(saved.musicVolume)
-? Math.min(0.1, Math.max(0, saved.musicVolume))
-: 0.035
-};
-} catch {
-return {};
+  try {
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+    if (!saved) return {};
+
+    return {
+      speedMultiplier: Number.isFinite(saved.speedMultiplier)
+        ? Math.min(1.2, Math.max(0.7, saved.speedMultiplier))
+        : 0.9,
+      musicWave: ["triangle", "sine", "square", "sawtooth"].includes(saved.musicWave)
+        ? saved.musicWave
+        : "triangle",
+      musicVolume: Number.isFinite(saved.musicVolume)
+        ? Math.min(0.1, Math.max(0, saved.musicVolume))
+        : 0.035
+    };
+  } catch {
+    return {};
+  }
 }
-}
+
 const savedSettings = loadSettings();
 speedMultiplier = savedSettings.speedMultiplier ?? 0.9;
 musicWave = savedSettings.musicWave ?? "triangle";
 musicVolume = savedSettings.musicVolume ?? 0.035;
+
 function saveSettings() {
-try {
-localStorage.setItem(SETTINGS_KEY, JSON.stringify({
-speedMultiplier,
-musicWave,
-musicVolume
-}));
-} catch {}
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+      speedMultiplier,
+      musicWave,
+      musicVolume
+    }));
+  } catch {}
 }
+
 function syncSettingsControls() {
-speedSetting.value = String(speedMultiplier);
-speedOutput.value = `${speedMultiplier.toFixed(2)}×`;
-musicVoice.value = musicWave;
-volumeSetting.value = String(musicVolume);
-volumeOutput.value = `${Math.round(musicVolume * 1000)}%`;
+  speedSetting.value = String(speedMultiplier);
+  speedOutput.value = `${speedMultiplier.toFixed(2)}×`;
+  musicVoice.value = musicWave;
+  volumeSetting.value = String(musicVolume);
+  volumeOutput.value = `${Math.round(musicVolume * 1000)}%`;
 }
+
 function addBlock(x, height, width) {
-objects.push({ type: "block", x, y: groundY - height, w: width, h: height });
+  objects.push({ type: "block", x, y: groundY - height, w: width, h: height });
 }
+
+function addMovingBlock(x, height, width, phase = 0) {
+  objects.push({
+    type: "movingBlock", x, baseX: x, y: groundY - height,
+    w: width, h: height, phase, amplitude: 30
+  });
+}
+
 function addHazard(type, x, y, w, h, extra = {}) {
-objects.push({ type, x, y, w, h, ...extra });
+  objects.push({ type, x, y, w, h, ...extra });
 }
+
 function addSpikeRow(x, count) {
-for (let i = 0; i < count; i++) {
-addHazard("spike", x + i * 36, groundY - 34, 32, 34);
+  for (let i = 0; i < count; i++) {
+    addHazard("spike", x + i * 36, groundY - 34, 32, 34);
+  }
 }
+
+function addHangingSpikeRow(x, count) {
+  for (let i = 0; i < count; i++) {
+    addHazard("hangingSpike", x + i * 36, 35, 32, 54);
+  }
 }
+
 function makeChunk(x) {
-const area = Math.min(sectionCount - 1, Math.floor(x / sectionLength));
-const sectionEnd = (area + 1) * sectionLength;
-if (x + chunkSize > sectionEnd) {
-floors.push({ x, w: chunkSize });
-return;
+  const area = Math.min(sectionCount - 1, Math.floor(x / sectionLength));
+  const sectionEnd = (area + 1) * sectionLength;
+
+  if (x + chunkSize > sectionEnd) {
+    floors.push({ x, w: chunkSize });
+    return;
+  }
+
+  const mode = modes[activeMode];
+  const type = mode.route[area];
+  const localChunk = Math.floor((x - area * sectionLength) / chunkSize);
+  const pattern = (localChunk + mode.patternOffset) % 3;
+
+  if (localChunk % mode.obstacleEvery !== 0) {
+    floors.push({ x, w: chunkSize });
+    return;
+  }
+
+  if (type === "gaps") {
+    if (pattern === 1) {
+      floors.push({ x, w: chunkSize });
+      return;
+    }
+
+    const pitStart = x + 190;
+    const pitWidth = mode.gapWidth + pattern * 6;
+    const pitEnd = pitStart + pitWidth;
+
+    floors.push({ x, w: pitStart - x });
+    floors.push({ x: pitEnd, w: x + chunkSize - pitEnd });
+    return;
+  }
+
+  floors.push({ x, w: chunkSize });
+
+  if (type === "blocks") {
+    const boost = mode.blockBoost;
+
+    if (pattern === 0) {
+      addBlock(x + 175, 44 + boost, 60);
+    } else if (pattern === 1) {
+      addBlock(x + 125, 42 + boost, 56);
+      if (activeMode === "medium" || activeMode === "hard" || activeMode === "unbeatable") {
+        addMovingBlock(x + 270, 54 + boost, 62, pattern);
+      } else {
+        addBlock(x + 270, 54 + boost, 62);
+      }
+    } else {
+      addBlock(x + 110, 48 + boost, 58);
+      addBlock(x + 245, 56 + boost, 64);
+    }
+    if (pattern === 2 && activeMode !== "easy") {
+      addHazard("jumpRing", x + 188, groundY - 76, 34, 34);
+    }
+    return;
+  }
+
+  if (type === "steps") {
+    const boost = mode.blockBoost;
+
+    if (pattern === 0) {
+      addBlock(x + 115, 40 + boost, 64);
+      addBlock(x + 230, 52 + boost, 68);
+      addBlock(x + 345, 44 + boost, 64);
+    } else if (pattern === 1) {
+      addBlock(x + 135, 48 + boost, 72);
+      addBlock(x + 270, 58 + boost, 72);
+    } else {
+      addBlock(x + 105, 42 + boost, 62);
+      addBlock(x + 215, 54 + boost, 68);
+      addBlock(x + 330, 62 + boost, 70);
+    }
+    return;
+  }
+
+  if (type === "spikes") {
+    const count = Math.min(mode.spikeCount + (pattern === 2 ? 1 : 0), 4);
+    addSpikeRow(x + 175, count);
+    if ((activeMode === "easy" && pattern === 2) ||
+        ((activeMode === "hard" || activeMode === "unbeatable") && pattern === 1)) {
+      addHangingSpikeRow(x + 245, 2);
+    }
+    return;
+  }
+
+  if (type === "saws") {
+    const count = activeMode === "unbeatable"
+      ? 3
+      : activeMode === "hard" && pattern === 2
+        ? 3
+        : pattern === 0 ? 1 : 2;
+
+    for (let i = 0; i < count; i++) {
+      const sawX = x + 180 + i * 115;
+      const baseY = groundY - 44;
+
+      if (mode.movingSaws) {
+        addHazard("movingSaw", sawX, baseY, 40, 40, {
+          baseY,
+          amplitude: 36,
+          phase: i * 1.8 + pattern,
+          frequency: 0.008
+        });
+      } else {
+        addHazard("saw", sawX, baseY, 40, 40);
+      }
+    }
+    if (activeMode === "hard" || activeMode === "unbeatable") {
+      addSpikeRow(x + 310, 1);
+    }
+    return;
+  }
+
+  if (type === "tunnel") {
+    addSpikeRow(x + 135, activeMode === "unbeatable" ? 3 : 2);
+    addHangingSpikeRow(x + 135, activeMode === "unbeatable" ? 3 : 2);
+    return;
+  }
+
+  if (type === "lasers") {
+    const count = pattern === 2 ? 2 : 1;
+    const laserHeight = 88 + pattern * 5;
+
+    for (let i = 0; i < count; i++) {
+      const laserX = x + 205 + i * 145;
+
+      if (mode.timedLasers) {
+        addHazard("timedLaser", laserX, groundY - laserHeight, 20, laserHeight, {
+          period: 520,
+          phase: i * 170 + pattern * 90,
+          activeFor: 350
+        });
+      } else {
+        addHazard("laser", laserX, groundY - laserHeight, 20, laserHeight);
+      }
+    }
+  }
 }
-const mode = modes[activeMode];
-const type = mode.route[area];
-const localChunk = Math.floor((x - area * sectionLength) / chunkSize);
-const pattern = (localChunk + mode.patternOffset) % 3;
-if (localChunk % mode.obstacleEvery !== 0) {
-floors.push({ x, w: chunkSize });
-return;
-}
-if (type === "gaps") {
-if (pattern === 1) {
-floors.push({ x, w: chunkSize });
-return;
-}
-const pitStart = x + 190;
-const pitWidth = mode.gapWidth + pattern * 6;
-const pitEnd = pitStart + pitWidth;
-floors.push({ x, w: pitStart - x });
-floors.push({ x: pitEnd, w: x + chunkSize - pitEnd });
-return;
-}
-floors.push({ x, w: chunkSize });
-if (type === "blocks") {
-const boost = mode.blockBoost;
-if (pattern === 0) {
-addBlock(x + 175, 44 + boost, 60);
-} else if (pattern === 1) {
-addBlock(x + 125, 42 + boost, 56);
-addBlock(x + 270, 54 + boost, 62);
-} else {
-addBlock(x + 110, 48 + boost, 58);
-addBlock(x + 245, 56 + boost, 64);
-}
-return;
-}
-if (type === "steps") {
-const boost = mode.blockBoost;
-if (pattern === 0) {
-addBlock(x + 115, 40 + boost, 64);
-addBlock(x + 230, 52 + boost, 68);
-addBlock(x + 345, 44 + boost, 64);
-} else if (pattern === 1) {
-addBlock(x + 135, 48 + boost, 72);
-addBlock(x + 270, 58 + boost, 72);
-} else {
-addBlock(x + 105, 42 + boost, 62);
-addBlock(x + 215, 54 + boost, 68);
-addBlock(x + 330, 62 + boost, 70);
-}
-return;
-}
-if (type === "spikes") {
-const count = Math.min(mode.spikeCount, pattern + 1);
-addSpikeRow(x + 175, count);
-return;
-}
-if (type === "saws") {
-const count = pattern === 0 ? 1 : 2;
-for (let i = 0; i < count; i++) {
-const sawX = x + 180 + i * 115;
-const baseY = groundY - 44;
-if (mode.movingSaws) {
-addHazard("movingSaw", sawX, baseY, 40, 40, {
-baseY,
-amplitude: 36,
-phase: i * 1.8 + pattern,
-frequency: 0.008
-});
-} else {
-addHazard("saw", sawX, baseY, 40, 40);
-}
-}
-return;
-}
-if (type === "lasers") {
-const count = pattern === 2 ? 2 : 1;
-const laserHeight = 88 + pattern * 5;
-for (let i = 0; i < count; i++) {
-const laserX = x + 205 + i * 145;
-if (mode.timedLasers) {
-addHazard("timedLaser", laserX, groundY - laserHeight, 20, laserHeight, {
-period: 520,
-phase: i * 170 + pattern * 90,
-activeFor: 350
-});
-} else {
-addHazard("laser", laserX, groundY - laserHeight, 20, laserHeight);
-}
-}
-}
-}
+
 function ensureWorld() {
-while (nextChunk < worldX + W + 700) {
-makeChunk(nextChunk);
-nextChunk += chunkSize;
+  while (nextChunk < worldX + W + 700) {
+    makeChunk(nextChunk);
+    nextChunk += chunkSize;
+  }
+
+  objects = objects.filter(object => object.x + object.w > worldX - 100);
+  floors = floors.filter(floor => floor.x + floor.w > worldX - 100);
 }
-objects = objects.filter(object => object.x + object.w > worldX - 100);
-floors = floors.filter(floor => floor.x + floor.w > worldX - 100);
-}
+
 function updateModeButtons() {
-for (const button of modeButtons) {
-button.classList.toggle("selected", button.dataset.mode === selectedMode);
+  for (const button of modeButtons) {
+    button.classList.toggle("selected", button.dataset.mode === selectedMode);
+  }
 }
-}
+
 function showMenu(state) {
-menuState = state;
-if (state === "playing") {
-menuOverlay.hidden = true;
-settingsOverlay.hidden = true;
-shopOverlay.hidden = true;
-leaderboardOverlay.hidden = true;
-pauseButton.hidden = false;
-shopIcon.hidden = false;
-leaderboardIcon.hidden = false;
-return;
+  menuState = state;
+
+  if (state === "playing") {
+    menuOverlay.hidden = true;
+    settingsOverlay.hidden = true;
+    shopOverlay.hidden = true;
+    leaderboardOverlay.hidden = true;
+    pauseButton.hidden = false;
+    shopIcon.hidden = false;
+    leaderboardIcon.hidden = false;
+    return;
+  }
+
+  pauseButton.hidden = true;
+  shopIcon.hidden = true;
+  leaderboardIcon.hidden = true;
+  menuOverlay.hidden = false;
+
+  if (state === "start") {
+    menuTitle.textContent = "PULSE RUNNER";
+    menuMessage.textContent = "Choose a challenge, then press Start.";
+    mainButton.textContent = "Start Game";
+  } else if (state === "paused") {
+    menuTitle.textContent = "PAUSED";
+    menuMessage.textContent = "Your run is waiting.";
+    mainButton.textContent = "Resume";
+  } else if (state === "dead") {
+    menuTitle.textContent = "RUN OVER";
+    menuMessage.textContent =
+      `${modes[activeMode].title} · ${Math.floor(worldX / totalLength * 100)}% complete`;
+    mainButton.textContent = "Retry Challenge";
+  } else if (state === "won") {
+    menuTitle.textContent = "CHALLENGE COMPLETE!";
+    menuMessage.textContent =
+      `You earned ${lastCoinReward} coins. Your balance is ${coins}.`;
+    mainButton.textContent = "Play Again";
+  }
+
+  updateCoinLabels();
 }
-pauseButton.hidden = true;
-shopIcon.hidden = true;
-leaderboardIcon.hidden = true;
-menuOverlay.hidden = false;
-if (state === "start") {
-menuTitle.textContent = "PULSE RUNNER";
-menuMessage.textContent = "Choose a challenge, then press Start.";
-mainButton.textContent = "Start Game";
-} else if (state === "paused") {
-menuTitle.textContent = "PAUSED";
-menuMessage.textContent = "Your run is waiting.";
-mainButton.textContent = "Resume";
-} else if (state === "dead") {
-menuTitle.textContent = "RUN OVER";
-menuMessage.textContent =
-`${modes[activeMode].title} · ${Math.floor(worldX / totalLength * 100)}% complete`;
-mainButton.textContent = "Retry Challenge";
-} else if (state === "won") {
-menuTitle.textContent = "CHALLENGE COMPLETE!";
-menuMessage.textContent =
-`You earned ${lastCoinReward} coins. Your balance is ${coins}.`;
-mainButton.textContent = "Play Again";
-}
-updateCoinLabels();
-}
+
 function recordRun() {
-if (runRecorded || worldX <= 0) return;
-runRecorded = true;
-const entry = {
-mode: activeMode,
-title: modes[activeMode].title,
-distance: worldX,
-percent: Math.min(100, Math.floor(worldX / totalLength * 100)),
-date: new Date().toLocaleDateString()
-};
-leaderboard.push(entry);
-leaderboard.sort((a, b) => b.distance - a.distance);
-leaderboard = leaderboard.slice(0, 10);
-try {
-localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(leaderboard));
-} catch {}
+  if (runRecorded || worldX <= 0) return;
+  runRecorded = true;
+
+  const entry = {
+    mode: activeMode,
+    title: modes[activeMode].title,
+    distance: worldX,
+    percent: Math.min(100, Math.floor(worldX / totalLength * 100)),
+    date: new Date().toLocaleDateString()
+  };
+
+  leaderboard.push(entry);
+  leaderboard.sort((a, b) => a.mode.localeCompare(b.mode) || b.distance - a.distance);
+  const modeRanks = {};
+  leaderboard = leaderboard.filter(score => {
+    modeRanks[score.mode] = (modeRanks[score.mode] || 0) + 1;
+    return modeRanks[score.mode] <= 10;
+  });
+
+  try {
+    localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(leaderboard));
+  } catch {}
+  submitGlobalScore(entry);
 }
-function renderLeaderboard() {
-const list = document.querySelector("#leaderList");
-if (leaderboard.length === 0) {
-list.innerHTML = "<p>No runs recorded yet. Finish or crash a run to add a score.</p>";
-return;
+
+async function submitGlobalScore(entry) {
+  if (!GLOBAL_SCORES_URL || !GLOBAL_SCORES_KEY) return;
+  const endpoint = `${GLOBAL_SCORES_URL.replace(/\/$/, "")}/rest/v1/pulse_scores`;
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "apikey": GLOBAL_SCORES_KEY,
+        "Authorization": `Bearer ${GLOBAL_SCORES_KEY}`,
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify({
+        player_name: globalPlayerName,
+        mode: entry.mode,
+        distance: entry.distance,
+        percent: entry.percent
+      })
+    });
+    if (!response.ok) throw new Error(`Score upload failed (${response.status})`);
+  } catch (error) {
+    console.error("Global score upload failed", error);
+  }
 }
-list.innerHTML = leaderboard.map((entry, index) => `
-<div class="leader-row">
-<span class="leader-rank">#${index + 1}</span>
-<span>
-<strong>${entry.title}</strong><br>
-<span class="leader-date">${entry.date}</span>
-</span>
-<strong>${entry.percent}%</strong>
-</div>
-`).join("");
+
+async function renderLeaderboard() {
+  const list = document.querySelector("#leaderList");
+  document.querySelectorAll("[data-leader-mode]").forEach(button => {
+    button.classList.toggle("selected", button.dataset.leaderMode === selectedLeaderboardMode);
+  });
+  if (!GLOBAL_SCORES_URL || !GLOBAL_SCORES_KEY) {
+    list.innerHTML = "<p>Global scores need a database connection. Add your Supabase URL and anon key in the code first.</p>";
+    return;
+  }
+
+  list.innerHTML = "<p>Loading worldwide scores…</p>";
+  const base = `${GLOBAL_SCORES_URL.replace(/\/$/, "")}/rest/v1/pulse_scores`;
+  const params = new URLSearchParams({
+    select: "player_name,percent,distance,created_at",
+    mode: `eq.${selectedLeaderboardMode}`,
+    order: "distance.desc",
+    limit: "10"
+  });
+  try {
+    const response = await fetch(`${base}?${params}`, {
+      headers: {
+        "apikey": GLOBAL_SCORES_KEY,
+        "Authorization": `Bearer ${GLOBAL_SCORES_KEY}`
+      }
+    });
+    if (!response.ok) throw new Error(`Score load failed (${response.status})`);
+    const scores = await response.json();
+    if (!scores.length) {
+      list.innerHTML = "<p>No worldwide runs here yet. Be the first on this challenge!</p>";
+      return;
+    }
+    list.innerHTML = scores.map((entry, index) => `
+      <div class="leader-row">
+        <span class="leader-rank">#${index + 1}</span>
+        <span><strong>${escapeHtml(entry.player_name)}</strong><br>
+          <span class="leader-date">${new Date(entry.created_at).toLocaleDateString()}</span>
+        </span>
+        <strong>${Number(entry.percent)}%</strong>
+      </div>
+    `).join("");
+  } catch (error) {
+    console.error(error);
+    list.innerHTML = "<p>Could not load worldwide scores. Check the database URL, key, and table policies.</p>";
+  }
 }
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  })[character]);
+}
+
 function openLeaderboard() {
-const wasPlaying = playing;
-if (wasPlaying) {
-playing = false;
-stopMusic();
+  const wasPlaying = playing;
+
+  if (wasPlaying) {
+    playing = false;
+    stopMusic();
+  }
+
+  leaderboardOverlay.dataset.resume = wasPlaying ? "yes" : "no";
+  leaderboardOverlay.hidden = false;
+  renderLeaderboard();
 }
-leaderboardOverlay.dataset.resume = wasPlaying ? "yes" : "no";
-leaderboardOverlay.hidden = false;
-renderLeaderboard();
-}
+
 function closeLeaderboard() {
-const resume = leaderboardOverlay.dataset.resume === "yes";
-leaderboardOverlay.hidden = true;
-if (resume) {
-playing = true;
-startMusic();
+  const resume = leaderboardOverlay.dataset.resume === "yes";
+  leaderboardOverlay.hidden = true;
+
+  if (resume) {
+    playing = true;
+    startMusic();
+  }
 }
-}
+
 function renderShop() {
-const list = document.querySelector("#shopList");
-list.innerHTML = abilityCatalog.map(item => {
-const owned = Boolean(ownedAbilities[item.id]);
-const equipped = Boolean(equippedAbilities[item.id]);
-let buttonText = `Buy · ${item.price} coins`;
-let disabled = coins < item.price;
-if (owned) {
-buttonText = equipped ? "Equipped" : "Equip";
-disabled = false;
+  const list = document.querySelector("#shopList");
+
+  list.innerHTML = abilityCatalog.map(item => {
+    const owned = Boolean(ownedAbilities[item.id]);
+    const equipped = Boolean(equippedAbilities[item.id]);
+
+    let buttonText = `Buy · ${item.price} coins`;
+    let disabled = coins < item.price;
+
+    if (owned) {
+      buttonText = equipped ? "Equipped" : "Equip";
+      disabled = false;
+    }
+
+    return `
+      <div class="shop-card">
+        <div>
+          <strong>${item.name}</strong>
+          <p>${item.description}</p>
+        </div>
+        <button data-ability="${item.id}" ${disabled ? "disabled" : ""}>
+          ${buttonText}
+        </button>
+      </div>
+    `;
+  }).join("");
+
+  list.querySelectorAll("[data-ability]").forEach(button => {
+    button.addEventListener("click", () => {
+      const id = button.dataset.ability;
+      const item = abilityCatalog.find(entry => entry.id === id);
+      if (!item) return;
+
+      if (!ownedAbilities[id]) {
+        if (coins < item.price) return;
+        coins -= item.price;
+        ownedAbilities[id] = true;
+        equippedAbilities[id] = true;
+        saveCoins();
+      } else {
+        equippedAbilities[id] = !equippedAbilities[id];
+      }
+
+      saveAbilities();
+      renderShop();
+    });
+  });
+
+  updateCoinLabels();
 }
-return `
-<div class="shop-card">
-<div>
-<strong>${item.name}</strong>
-<p>${item.description}</p>
-</div>
-<button data-ability="${item.id}" ${disabled ? "disabled" : ""}>
-${buttonText}
-</button>
-</div>
-`;
-}).join("");
-list.querySelectorAll("[data-ability]").forEach(button => {
-button.addEventListener("click", () => {
-const id = button.dataset.ability;
-const item = abilityCatalog.find(entry => entry.id === id);
-if (!item) return;
-if (!ownedAbilities[id]) {
-if (coins < item.price) return;
-coins -= item.price;
-ownedAbilities[id] = true;
-equippedAbilities[id] = true;
-saveCoins();
-} else {
-equippedAbilities[id] = !equippedAbilities[id];
-}
-saveAbilities();
-renderShop();
-});
-});
-updateCoinLabels();
-}
+
 function openShop() {
-shopReturnToPlay = playing;
-if (playing) {
-playing = false;
-stopMusic();
+  shopReturnToPlay = playing;
+
+  if (playing) {
+    playing = false;
+    stopMusic();
+  }
+
+  shopOverlay.hidden = false;
+  renderShop();
 }
-shopOverlay.hidden = false;
-renderShop();
-}
+
 function closeShop() {
-shopOverlay.hidden = true;
-if (shopReturnToPlay) {
-playing = true;
-startMusic();
+  shopOverlay.hidden = true;
+
+  if (shopReturnToPlay) {
+    playing = true;
+    startMusic();
+  }
+
+  shopReturnToPlay = false;
 }
-shopReturnToPlay = false;
-}
+
 function startGame(modeId = selectedMode) {
-recordRun();
-saveBestRun();
-activeMode = modeId;
-selectedMode = modeId;
-const savedBest = loadBestRun(activeMode);
-bestDistance = savedBest.distance;
-bestGhost = savedBest.path;
-worldX = 0;
-objects = [];
-floors = [{ x: 0, w: safeStart }];
-nextChunk = safeStart;
-sectionIndex = 0;
-speed = modes[activeMode].baseSpeed;
-grounded = true;
-jumpBuffer = 0;
-coyoteTime = 0;
-jumpHeld = false;
-jumpHoldTime = 0;
-airJumpAvailable = hasAbility("doubleJump");
-slowTimeLeft = 0;
-slowTimeCooldown = 0;
-invulnerability = 0;
-shieldUsed = false;
-player.y = groundY - player.size;
-player.vy = 0;
-player.rotation = 0;
-playing = true;
-paused = false;
-crashed = false;
-won = false;
-sectionFlash = 0;
-accumulator = 0;
-beat = 0;
-runRecorded = false;
-lastCoinReward = 0;
-trailParticles = [];
-ghostRun = [{ x: 0, y: player.y }];
-ensureWorld();
-startMusic();
-showMenu("playing");
+  recordRun();
+  saveBestRun();
+
+  activeMode = modeId;
+  selectedMode = modeId;
+
+  const savedBest = loadBestRun(activeMode);
+  bestDistance = savedBest.distance;
+  bestGhost = savedBest.path;
+
+  worldX = 0;
+  objects = [];
+  floors = [{ x: 0, w: safeStart }];
+  nextChunk = safeStart;
+  sectionIndex = 0;
+  speed = modes[activeMode].baseSpeed;
+
+  grounded = true;
+  jumpBuffer = 0;
+  coyoteTime = 0;
+  jumpHeld = false;
+  jumpHoldTime = 0;
+  airJumpAvailable = hasAbility("doubleJump");
+
+  slowTimeLeft = 0;
+  slowTimeCooldown = 0;
+  invulnerability = 0;
+  shieldUsed = false;
+
+  player.y = groundY - player.size;
+  player.vy = 0;
+  player.rotation = 0;
+
+  playing = true;
+  paused = false;
+  crashed = false;
+  won = false;
+  sectionFlash = 0;
+  accumulator = 0;
+  beat = 0;
+  runRecorded = false;
+  lastCoinReward = 0;
+  trailParticles = [];
+  ghostRun = [{ x: 0, y: player.y }];
+
+  ensureWorld();
+  startMusic();
+  showMenu("playing");
 }
+
 function queueJump() {
-if (playing) jumpBuffer = 0.14;
+  if (playing) jumpBuffer = 0.14;
 }
+
 function pauseGame() {
-if (!playing) return;
-playing = false;
-paused = true;
-jumpHeld = false;
-stopMusic();
-showMenu("paused");
+  if (!playing) return;
+
+  playing = false;
+  paused = true;
+  jumpHeld = false;
+  stopMusic();
+  showMenu("paused");
 }
+
 function resumeGame() {
-if (!paused) return;
-paused = false;
-playing = true;
-startMusic();
-showMenu("playing");
+  if (!paused) return;
+
+  paused = false;
+  playing = true;
+  startMusic();
+  showMenu("playing");
 }
+
 function activateSlowTime() {
-if (!playing || !hasAbility("slowTime") || slowTimeCooldown > 0) return;
-slowTimeLeft = 2.5;
-slowTimeCooldown = 12;
+  if (!playing || !hasAbility("slowTime") || slowTimeCooldown > 0) return;
+  slowTimeLeft = 2.5;
+  slowTimeCooldown = 12;
 }
+
 function performMainAction() {
-if (menuState === "paused") {
-resumeGame();
-} else if (playing) {
-queueJump();
-} else {
-startGame(selectedMode);
+  if (menuState === "paused") {
+    resumeGame();
+  } else if (playing) {
+    queueJump();
+  } else {
+    startGame(selectedMode);
+  }
 }
-}
+
 function keyHandler(event) {
-if (["Space", "ArrowUp", "KeyW"].includes(event.code)) {
-event.preventDefault();
-if (!event.repeat && settingsOverlay.hidden && shopOverlay.hidden && leaderboardOverlay.hidden) {
-if (menuState === "paused") {
-resumeGame();
-} else if (playing) {
-jumpHeld = true;
-queueJump();
-} else {
-startGame(selectedMode);
-jumpHeld = true;
-queueJump();
+  if (["Space", "ArrowUp", "KeyW"].includes(event.code)) {
+    event.preventDefault();
+
+    if (!event.repeat && settingsOverlay.hidden && shopOverlay.hidden && leaderboardOverlay.hidden) {
+      if (menuState === "paused") {
+        resumeGame();
+      } else if (playing) {
+        jumpHeld = true;
+        queueJump();
+      } else {
+        startGame(selectedMode);
+        jumpHeld = true;
+        queueJump();
+      }
+    }
+  }
+
+  if (event.code === "KeyP") {
+    if (playing) pauseGame();
+    else if (paused) resumeGame();
+  }
+
+  if (event.code === "KeyQ") activateSlowTime();
+
+  if (event.code === "KeyM") {
+    musicOn = !musicOn;
+    if (musicOn) startMusic();
+    else stopMusic();
+  }
+
+  if (event.code === "KeyR") startGame(activeMode);
+
+  if (event.code === "Escape") {
+    if (!settingsOverlay.hidden) settingsOverlay.hidden = true;
+    if (!shopOverlay.hidden) closeShop();
+    if (!leaderboardOverlay.hidden) closeLeaderboard();
+  }
 }
-}
-}
-if (event.code === "KeyP") {
-if (playing) pauseGame();
-else if (paused) resumeGame();
-}
-if (event.code === "KeyQ") activateSlowTime();
-if (event.code === "KeyM") {
-musicOn = !musicOn;
-if (musicOn) startMusic();
-else stopMusic();
-}
-if (event.code === "KeyR") startGame(activeMode);
-if (event.code === "Escape") {
-if (!settingsOverlay.hidden) settingsOverlay.hidden = true;
-if (!shopOverlay.hidden) closeShop();
-if (!leaderboardOverlay.hidden) closeLeaderboard();
-}
-}
+
 addEventListener("keydown", keyHandler);
 addEventListener("keyup", event => {
-if (["Space", "ArrowUp", "KeyW"].includes(event.code)) jumpHeld = false;
+  if (["Space", "ArrowUp", "KeyW"].includes(event.code)) jumpHeld = false;
 });
+
 canvas.addEventListener("pointerdown", () => {
-if (playing) {
-jumpHeld = true;
-queueJump();
-}
+  if (playing) {
+    jumpHeld = true;
+    queueJump();
+  }
 });
 addEventListener("pointerup", () => { jumpHeld = false; });
+
 for (const button of modeButtons) {
-button.addEventListener("click", () => {
-selectedMode = button.dataset.mode;
-updateModeButtons();
-menuMessage.textContent = `${modes[selectedMode].title} selected. Press Start when ready.`;
-});
+  button.addEventListener("click", () => {
+    selectedMode = button.dataset.mode;
+    updateModeButtons();
+    menuMessage.textContent = `${modes[selectedMode].title} selected. Press Start when ready.`;
+  });
 }
+
 mainButton.addEventListener("click", () => {
-if (menuState === "paused") resumeGame();
-else startGame(selectedMode);
+  if (menuState === "paused") resumeGame();
+  else startGame(selectedMode);
 });
+
 pauseButton.addEventListener("click", pauseGame);
 shopIcon.addEventListener("click", openShop);
 leaderboardIcon.addEventListener("click", openLeaderboard);
@@ -949,426 +1257,557 @@ document.querySelector("#menuShopButton").addEventListener("click", openShop);
 document.querySelector("#menuScoresButton").addEventListener("click", openLeaderboard);
 document.querySelector("#closeShopButton").addEventListener("click", closeShop);
 document.querySelector("#closeLeaderboardButton").addEventListener("click", closeLeaderboard);
+document.querySelectorAll("[data-leader-mode]").forEach(button => {
+  button.addEventListener("click", () => {
+    selectedLeaderboardMode = button.dataset.leaderMode;
+    renderLeaderboard();
+  });
+});
+
 document.querySelector("#menuSettingsButton").addEventListener("click", () => {
-settingsOverlay.hidden = false;
+  settingsOverlay.hidden = false;
 });
+
 document.querySelector("#closeSettingsButton").addEventListener("click", () => {
-settingsOverlay.hidden = true;
+  settingsOverlay.hidden = true;
 });
+
 speedSetting.addEventListener("input", () => {
-speedMultiplier = Number(speedSetting.value);
-speedOutput.value = `${speedMultiplier.toFixed(2)}×`;
-saveSettings();
+  speedMultiplier = Number(speedSetting.value);
+  speedOutput.value = `${speedMultiplier.toFixed(2)}×`;
+  saveSettings();
 });
+
 musicVoice.addEventListener("change", () => {
-musicWave = musicVoice.value;
-saveSettings();
+  musicWave = musicVoice.value;
+  saveSettings();
 });
+
 volumeSetting.addEventListener("input", () => {
-musicVolume = Number(volumeSetting.value);
-volumeOutput.value = `${Math.round(musicVolume * 1000)}%`;
-saveSettings();
+  musicVolume = Number(volumeSetting.value);
+  volumeOutput.value = `${Math.round(musicVolume * 1000)}%`;
+  saveSettings();
 });
+
 document.querySelector("#previewButton").addEventListener("click", () => {
-const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-if (!AudioContextClass) return;
-if (!audio) audio = new AudioContextClass();
-audio.resume();
-const root = sections[sectionIndex].root;
-playTone(root, 0.25, 1);
-playTone(root * 1.5, 0.25, 0.7);
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+
+  if (!audio) audio = new AudioContextClass();
+  audio.resume();
+
+  const root = sections[sectionIndex].root;
+  playTone(root, 0.25, 1);
+  playTone(root * 1.5, 0.25, 0.7);
 });
+
 function startMusic() {
-if (!musicOn) return;
-const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-if (!AudioContextClass) return;
-if (!audio) audio = new AudioContextClass();
-audio.resume();
-if (musicTimer) return;
-musicTimer = setInterval(() => {
-if (!playing || !musicOn || !audio) return;
-const section = sections[sectionIndex];
-const root = section.root * (modes[activeMode].root / 196);
-const scale = [0, 3, 5, 7, 10, 12, 15, 17];
-const step = scale[(beat * 3 + sectionIndex) % scale.length];
-const note = root * Math.pow(2, step / 12);
-playTone(note, beat % 4 === 0 ? 0.15 : 0.07, 1);
-if (beat % 4 === 0) playTone(root / 2, 0.12, 0.55);
-beat++;
-}, 180);
+  if (!musicOn) return;
+
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+
+  if (!audio) audio = new AudioContextClass();
+  audio.resume();
+
+  if (musicTimer) return;
+
+  musicTimer = setInterval(() => {
+    if (!playing || !musicOn || !audio) return;
+
+    const section = sections[sectionIndex];
+    const root = section.root * (modes[activeMode].root / 196);
+    const scale = [0, 3, 5, 7, 10, 12, 15, 17];
+    const step = scale[(beat * 3 + sectionIndex) % scale.length];
+    const note = root * Math.pow(2, step / 12);
+
+    playTone(note, beat % 4 === 0 ? 0.15 : 0.07, 1);
+    if (beat % 4 === 0) playTone(root / 2, 0.12, 0.55);
+    beat++;
+  }, 180);
 }
+
 function stopMusic() {
-if (musicTimer) {
-clearInterval(musicTimer);
-musicTimer = null;
+  if (musicTimer) {
+    clearInterval(musicTimer);
+    musicTimer = null;
+  }
 }
-}
+
 function playTone(frequency, duration, volumeScale = 1) {
-if (!audio || musicVolume <= 0) return;
-const oscillator = audio.createOscillator();
-const gain = audio.createGain();
-const peak = Math.max(0.0001, musicVolume * volumeScale);
-oscillator.type = musicWave;
-oscillator.frequency.value = frequency;
-gain.gain.setValueAtTime(0.0001, audio.currentTime);
-gain.gain.exponentialRampToValueAtTime(peak, audio.currentTime + 0.015);
-gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + duration);
-oscillator.connect(gain);
-gain.connect(audio.destination);
-oscillator.start();
-oscillator.stop(audio.currentTime + duration + 0.02);
+  if (!audio || musicVolume <= 0) return;
+
+  const oscillator = audio.createOscillator();
+  const gain = audio.createGain();
+  const peak = Math.max(0.0001, musicVolume * volumeScale);
+
+  oscillator.type = musicWave;
+  oscillator.frequency.value = frequency;
+
+  gain.gain.setValueAtTime(0.0001, audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(peak, audio.currentTime + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + duration);
+
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
+  oscillator.start();
+  oscillator.stop(audio.currentTime + duration + 0.02);
 }
+
 function overlaps(a, b) {
-return a.x < b.x + b.w &&
-a.x + a.w > b.x &&
-a.y < b.y + b.h &&
-a.y + a.h > b.y;
+  return a.x < b.x + b.w &&
+         a.x + a.w > b.x &&
+         a.y < b.y + b.h &&
+         a.y + a.h > b.y;
 }
+
 function hazardIsActive(object) {
-if (object.type !== "timedLaser") return true;
-return ((worldX + object.phase) % object.period) < object.activeFor;
+  if (object.type !== "timedLaser") return true;
+  return ((worldX + object.phase) % object.period) < object.activeFor;
 }
+
 function finishRun() {
-if (!playing) return;
-ghostRun.push({ x: worldX, y: player.y });
-saveBestRun();
-recordRun();
-crashed = true;
-playing = false;
-grounded = false;
-jumpHeld = false;
-stopMusic();
-showMenu("dead");
+  if (!playing) return;
+
+  ghostRun.push({ x: worldX, y: player.y });
+  saveBestRun();
+  recordRun();
+
+  crashed = true;
+  playing = false;
+  grounded = false;
+  jumpHeld = false;
+  stopMusic();
+  showMenu("dead");
 }
+
 function handleHit() {
-if (invulnerability > 0) return true;
-if (hasAbility("shield") && !shieldUsed) {
-shieldUsed = true;
-invulnerability = 1.25;
-return true;
+  if (invulnerability > 0) return true;
+
+  if (hasAbility("shield") && !shieldUsed) {
+    shieldUsed = true;
+    invulnerability = 1.25;
+    return true;
+  }
+
+  finishRun();
+  return false;
 }
-finishRun();
-return false;
-}
+
 function awardCoins() {
-const mode = modes[activeMode];
-const bonus = hasAbility("coinBonus") ? 1.3 : 1;
-lastCoinReward = Math.round(mode.reward * bonus);
-coins += lastCoinReward;
-saveCoins();
+  const mode = modes[activeMode];
+  const bonus = hasAbility("coinBonus") ? 1.3 : 1;
+  lastCoinReward = Math.round(mode.reward * bonus);
+  coins += lastCoinReward;
+  saveCoins();
 }
+
 function completeRun() {
-if (!playing) return;
-ghostRun.push({ x: worldX, y: player.y });
-saveBestRun();
-recordRun();
-awardCoins();
-playing = false;
-won = true;
-stopMusic();
-showMenu("won");
+  if (!playing) return;
+
+  ghostRun.push({ x: worldX, y: player.y });
+  saveBestRun();
+  recordRun();
+  awardCoins();
+
+  playing = false;
+  won = true;
+  stopMusic();
+  showMenu("won");
 }
+
 function update(dt) {
-if (!playing) return;
-jumpBuffer = Math.max(0, jumpBuffer - dt);
-coyoteTime = Math.max(0, coyoteTime - dt);
-slowTimeLeft = Math.max(0, slowTimeLeft - dt);
-slowTimeCooldown = Math.max(0, slowTimeCooldown - dt);
-invulnerability = Math.max(0, invulnerability - dt);
-const oldBottom = player.y + player.size;
-const newSection = Math.min(sectionCount - 1, Math.floor(worldX / sectionLength));
-if (newSection !== sectionIndex) {
-sectionIndex = newSection;
-sectionFlash = 1.5;
-beat = 0;
+  if (!playing) return;
+
+  jumpBuffer = Math.max(0, jumpBuffer - dt);
+  coyoteTime = Math.max(0, coyoteTime - dt);
+  slowTimeLeft = Math.max(0, slowTimeLeft - dt);
+  slowTimeCooldown = Math.max(0, slowTimeCooldown - dt);
+  invulnerability = Math.max(0, invulnerability - dt);
+
+  const oldBottom = player.y + player.size;
+  const newSection = Math.min(sectionCount - 1, Math.floor(worldX / sectionLength));
+
+  if (newSection !== sectionIndex) {
+    sectionIndex = newSection;
+    sectionFlash = 1.5;
+    beat = 0;
+  }
+
+  const sectionProgress = (worldX % sectionLength) / sectionLength;
+  const mode = modes[activeMode];
+  let currentSpeed = mode.baseSpeed + sectionIndex * mode.speedRamp +
+    sectionProgress * mode.speedRamp;
+
+  if (slowTimeLeft > 0) currentSpeed *= 0.52;
+  speed = currentSpeed * speedMultiplier;
+
+  worldX += speed * dt;
+  trailParticles.push({
+    x: player.x + 5,
+    y: player.y + player.size / 2,
+    life: 0.32,
+    maxLife: 0.32,
+    size: 5 + Math.random() * 3,
+    color: mode.color
+  });
+
+  for (const particle of trailParticles) {
+    particle.x -= speed * dt;
+    particle.life -= dt;
+  }
+
+  trailParticles = trailParticles.filter(particle => particle.life > 0);
+  ensureWorld();
+
+  for (const object of objects) {
+    if (object.type === "movingSaw") {
+      object.y = object.baseY +
+        Math.sin(worldX * object.frequency + object.phase) * object.amplitude;
+    } else if (object.type === "movingBlock") {
+      object.x = object.baseX + Math.sin(worldX * 0.008 + object.phase) * object.amplitude;
+    }
+  }
+
+  let currentGravity = gravity;
+  if (jumpHeld && player.vy < 0 && jumpHoldTime < 0.16) {
+    currentGravity *= 0.62;
+    jumpHoldTime += dt;
+  }
+
+  player.vy += currentGravity * dt;
+  player.y += player.vy * dt;
+  player.rotation += speed * dt * 0.012;
+
+  grounded = false;
+
+  const playerWorld = {
+    x: worldX + player.x,
+    y: player.y,
+    w: player.size,
+    h: player.size
+  };
+
+  for (const object of objects) {
+    if (object.type !== "block" && object.type !== "movingBlock") continue;
+
+    const overlapsX =
+      playerWorld.x < object.x + object.w &&
+      playerWorld.x + playerWorld.w > object.x;
+
+    const crossedTop =
+      oldBottom <= object.y + 4 &&
+      player.y + player.size >= object.y &&
+      player.vy >= 0;
+
+    if (overlapsX && crossedTop) {
+      player.y = object.y - player.size;
+      player.vy = 0;
+      playerWorld.y = player.y;
+      grounded = true;
+    } else if (invulnerability <= 0 && overlaps(playerWorld, object)) {
+      const protectedByShield = handleHit();
+      if (!protectedByShield) return;
+      return;
+    }
+  }
+
+  if (!grounded) {
+    const centerX = worldX + player.x + player.size / 2;
+    const hasFloor = floors.some(
+      floor => centerX >= floor.x && centerX <= floor.x + floor.w
+    );
+
+    if (
+      hasFloor &&
+      oldBottom <= groundY + 2 &&
+      player.y + player.size >= groundY &&
+      player.vy >= 0
+    ) {
+      player.y = groundY - player.size;
+      player.vy = 0;
+      grounded = true;
+    }
+  }
+
+  playerWorld.y = player.y;
+
+  for (const object of objects) {
+    if (object.type !== "jumpRing" || object.used || !overlaps(playerWorld, object)) continue;
+    object.used = true;
+    player.vy = jumpVelocity * 1.18;
+    player.y -= 3;
+    grounded = false;
+    playerWorld.y = player.y;
+  }
+
+  if (invulnerability <= 0) {
+    for (const object of objects) {
+      if (object.type === "block" || object.type === "movingBlock" ||
+          object.type === "jumpRing" || !hazardIsActive(object)) continue;
+
+      const hitbox = object.type === "spike" || object.type === "hangingSpike"
+        ? {
+            x: object.x + 5,
+            y: object.y + 8,
+            w: object.w - 10,
+            h: object.h - 8
+          }
+        : object;
+
+      if (overlaps(playerWorld, hitbox)) {
+        const protectedByShield = handleHit();
+        if (!protectedByShield) return;
+        return;
+      }
+    }
+  }
+
+  if (player.y > H + 45) {
+    finishRun();
+    return;
+  }
+
+  if (grounded) {
+    coyoteTime = 0.12;
+    airJumpAvailable = hasAbility("doubleJump");
+  }
+
+  if (jumpBuffer > 0) {
+    if (grounded || coyoteTime > 0) {
+      player.vy = jumpVelocity;
+      grounded = false;
+      jumpBuffer = 0;
+      coyoteTime = 0;
+      jumpHoldTime = 0;
+      airJumpAvailable = hasAbility("doubleJump");
+    } else if (hasAbility("doubleJump") && airJumpAvailable) {
+      player.vy = jumpVelocity * 0.92;
+      jumpBuffer = 0;
+      jumpHoldTime = 0;
+      airJumpAvailable = false;
+    }
+  }
+
+  ghostRun.push({ x: worldX, y: player.y });
+
+  if (worldX >= totalLength) completeRun();
+  if (sectionFlash > 0) sectionFlash -= dt;
 }
-const sectionProgress = (worldX % sectionLength) / sectionLength;
-const mode = modes[activeMode];
-let currentSpeed = mode.baseSpeed + sectionIndex * mode.speedRamp +
-sectionProgress * mode.speedRamp;
-if (slowTimeLeft > 0) currentSpeed *= 0.52;
-speed = currentSpeed * speedMultiplier;
-worldX += speed * dt;
-trailParticles.push({
-x: player.x + 5,
-y: player.y + player.size / 2,
-life: 0.32,
-maxLife: 0.32,
-size: 5 + Math.random() * 3,
-color: mode.color
-});
-for (const particle of trailParticles) {
-particle.x -= speed * dt;
-particle.life -= dt;
-}
-trailParticles = trailParticles.filter(particle => particle.life > 0);
-ensureWorld();
-for (const object of objects) {
-if (object.type === "movingSaw") {
-object.y = object.baseY +
-Math.sin(worldX * object.frequency + object.phase) * object.amplitude;
-}
-}
-let currentGravity = gravity;
-if (jumpHeld && player.vy < 0 && jumpHoldTime < 0.16) {
-currentGravity *= 0.62;
-jumpHoldTime += dt;
-}
-player.vy += currentGravity * dt;
-player.y += player.vy * dt;
-player.rotation += speed * dt * 0.012;
-grounded = false;
-const playerWorld = {
-x: worldX + player.x,
-y: player.y,
-w: player.size,
-h: player.size
-};
-for (const object of objects) {
-if (object.type !== "block") continue;
-const overlapsX =
-playerWorld.x < object.x + object.w &&
-playerWorld.x + playerWorld.w > object.x;
-const crossedTop =
-oldBottom <= object.y + 4 &&
-player.y + player.size >= object.y &&
-player.vy >= 0;
-if (overlapsX && crossedTop) {
-player.y = object.y - player.size;
-player.vy = 0;
-playerWorld.y = player.y;
-grounded = true;
-} else if (invulnerability <= 0 && overlaps(playerWorld, object)) {
-const protectedByShield = handleHit();
-if (!protectedByShield) return;
-return;
-}
-}
-if (!grounded) {
-const centerX = worldX + player.x + player.size / 2;
-const hasFloor = floors.some(
-floor => centerX >= floor.x && centerX <= floor.x + floor.w
-);
-if (
-hasFloor &&
-oldBottom <= groundY + 2 &&
-player.y + player.size >= groundY &&
-player.vy >= 0
-) {
-player.y = groundY - player.size;
-player.vy = 0;
-grounded = true;
-}
-}
-playerWorld.y = player.y;
-if (invulnerability <= 0) {
-for (const object of objects) {
-if (object.type === "block" || !hazardIsActive(object)) continue;
-const hitbox = object.type === "spike"
-? {
-x: object.x + 5,
-y: object.y + 8,
-w: object.w - 10,
-h: object.h - 8
-}
-: object;
-if (overlaps(playerWorld, hitbox)) {
-const protectedByShield = handleHit();
-if (!protectedByShield) return;
-return;
-}
-}
-}
-if (player.y > H + 45) {
-finishRun();
-return;
-}
-if (grounded) {
-coyoteTime = 0.12;
-airJumpAvailable = hasAbility("doubleJump");
-}
-if (jumpBuffer > 0) {
-if (grounded || coyoteTime > 0) {
-player.vy = jumpVelocity;
-grounded = false;
-jumpBuffer = 0;
-coyoteTime = 0;
-jumpHoldTime = 0;
-airJumpAvailable = hasAbility("doubleJump");
-} else if (hasAbility("doubleJump") && airJumpAvailable) {
-player.vy = jumpVelocity * 0.92;
-jumpBuffer = 0;
-jumpHoldTime = 0;
-airJumpAvailable = false;
-}
-}
-ghostRun.push({ x: worldX, y: player.y });
-if (worldX >= totalLength) completeRun();
-if (sectionFlash > 0) sectionFlash -= dt;
-}
+
 function ghostYAt(distance) {
-if (!bestGhost || bestGhost.length === 0) return null;
-if (distance < bestGhost[0].x) return bestGhost[0].y;
-if (distance > bestGhost[bestGhost.length - 1].x) return null;
-let low = 0;
-let high = bestGhost.length - 1;
-while (low < high) {
-const mid = Math.floor((low + high) / 2);
-if (bestGhost[mid].x < distance) low = mid + 1;
-else high = mid;
+  if (!bestGhost || bestGhost.length === 0) return null;
+  if (distance < bestGhost[0].x) return bestGhost[0].y;
+  if (distance > bestGhost[bestGhost.length - 1].x) return null;
+
+  let low = 0;
+  let high = bestGhost.length - 1;
+
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (bestGhost[mid].x < distance) low = mid + 1;
+    else high = mid;
+  }
+
+  const after = bestGhost[low];
+  const before = bestGhost[Math.max(0, low - 1)];
+  const span = after.x - before.x;
+
+  if (span <= 0) return after.y;
+
+  const amount = (distance - before.x) / span;
+  return before.y + (after.y - before.y) * amount;
 }
-const after = bestGhost[low];
-const before = bestGhost[Math.max(0, low - 1)];
-const span = after.x - before.x;
-if (span <= 0) return after.y;
-const amount = (distance - before.x) / span;
-return before.y + (after.y - before.y) * amount;
-}
+
 function drawSaw(x, object) {
-ctx.fillStyle = "#ffd15c";
-ctx.beginPath();
-ctx.arc(x + object.w / 2, object.y + object.h / 2, object.w / 2, 0, Math.PI * 2);
-ctx.fill();
-ctx.strokeStyle = "#713a43";
-ctx.lineWidth = 4;
-ctx.beginPath();
-ctx.moveTo(x + 8, object.y + 8);
-ctx.lineTo(x + object.w - 8, object.y + object.h - 8);
-ctx.moveTo(x + object.w - 8, object.y + 8);
-ctx.lineTo(x + 8, object.y + object.h - 8);
-ctx.stroke();
+  ctx.fillStyle = "#ffd15c";
+  ctx.beginPath();
+  ctx.arc(x + object.w / 2, object.y + object.h / 2, object.w / 2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "#713a43";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(x + 8, object.y + 8);
+  ctx.lineTo(x + object.w - 8, object.y + object.h - 8);
+  ctx.moveTo(x + object.w - 8, object.y + 8);
+  ctx.lineTo(x + 8, object.y + object.h - 8);
+  ctx.stroke();
 }
+
 function draw() {
-const section = sections[sectionIndex];
-const mode = modes[activeMode];
-ctx.fillStyle = section.sky;
-ctx.fillRect(0, 0, W, H);
-ctx.globalAlpha = 0.25;
-ctx.fillStyle = section.accent;
-for (let i = 0; i < 18; i++) {
-const x = ((i * 91 - worldX * 0.2) % (W + 80) + W + 80) % (W + 80);
-ctx.fillRect(x, 65 + (i * 37) % 190, 3, 3);
+  const section = sections[sectionIndex];
+  const mode = modes[activeMode];
+
+  ctx.fillStyle = section.sky;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.globalAlpha = 0.25;
+  ctx.fillStyle = section.accent;
+
+  for (let i = 0; i < 18; i++) {
+    const x = ((i * 91 - worldX * 0.2) % (W + 80) + W + 80) % (W + 80);
+    ctx.fillRect(x, 65 + (i * 37) % 190, 3, 3);
+  }
+
+  ctx.globalAlpha = 1;
+
+  for (const floor of floors) {
+    const screenX = floor.x - worldX;
+    ctx.fillStyle = "#263454";
+    ctx.fillRect(screenX, groundY, floor.w, H - groundY);
+    ctx.fillStyle = section.ground;
+    ctx.fillRect(screenX, groundY, floor.w, 4);
+  }
+
+  for (const object of objects) {
+    const x = object.x - worldX;
+
+    if (object.type === "block" || object.type === "movingBlock") {
+      ctx.fillStyle = "#596a96";
+      ctx.fillRect(x, object.y, object.w, object.h);
+      ctx.fillStyle = section.ground;
+      ctx.fillRect(x, object.y, object.w, 5);
+      ctx.fillStyle = "#8291ba";
+
+      for (let bx = x + 12; bx < x + object.w; bx += 24) {
+        ctx.fillRect(bx, object.y + 12, 3, Math.max(4, object.h - 18));
+      }
+    } else if (object.type === "spike" || object.type === "hangingSpike") {
+      ctx.fillStyle = "#ff5478";
+      ctx.beginPath();
+      if (object.type === "spike") {
+        ctx.moveTo(x, object.y + object.h);
+        ctx.lineTo(x + object.w / 2, object.y);
+        ctx.lineTo(x + object.w, object.y + object.h);
+      } else {
+        ctx.moveTo(x, object.y);
+        ctx.lineTo(x + object.w / 2, object.y + object.h);
+        ctx.lineTo(x + object.w, object.y);
+      }
+      ctx.closePath();
+      ctx.fill();
+    } else if (object.type === "jumpRing") {
+      ctx.save();
+      ctx.globalAlpha = object.used ? 0.25 : 1;
+      ctx.strokeStyle = "#ffe85c";
+      ctx.lineWidth = 6;
+      ctx.shadowColor = "#ffe85c";
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(x + object.w / 2, object.y + object.h / 2, object.w / 2 - 3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    } else if (object.type === "saw" || object.type === "movingSaw") {
+      drawSaw(x, object);
+    } else if (object.type === "laser" || object.type === "timedLaser") {
+      const active = hazardIsActive(object);
+      ctx.globalAlpha = active ? 1 : 0.22;
+      ctx.fillStyle = active ? "#ff365f" : "#75809a";
+      ctx.fillRect(x, object.y, object.w, object.h);
+      ctx.fillStyle = active ? "#ffd4df" : "#b5bfd3";
+      ctx.fillRect(x + 7, object.y, 5, object.h);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  for (const particle of trailParticles) {
+    const fade = particle.life / particle.maxLife;
+
+    ctx.save();
+    ctx.globalAlpha = fade * 0.7;
+    ctx.fillStyle = particle.color;
+    ctx.shadowColor = particle.color;
+    ctx.shadowBlur = 12 * fade;
+    ctx.beginPath();
+    ctx.arc(particle.x, particle.y, particle.size * fade, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  const ghostY = ghostYAt(worldX);
+
+  if (ghostY !== null) {
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = "#60f4ff";
+    ctx.fillRect(player.x, ghostY, player.size, player.size);
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.translate(player.x + player.size / 2, player.y + player.size / 2);
+  if (!grounded) ctx.rotate(player.rotation);
+  ctx.globalAlpha = invulnerability > 0 && Math.floor(worldX / 12) % 2 === 0 ? 0.4 : 1;
+  ctx.fillStyle = "#f8f7ff";
+  ctx.fillRect(-player.size / 2, -player.size / 2, player.size, player.size);
+  ctx.fillStyle = section.accent;
+  ctx.fillRect(4, -8, 6, 6);
+  ctx.restore();
+
+  const percent = Math.min(100, Math.floor(worldX / totalLength * 100));
+
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 16px system-ui";
+  ctx.fillText(`${mode.title} · ${section.name}`, 22, 30);
+  ctx.textAlign = "right";
+  ctx.fillText(`${percent}%`, W - 22, 30);
+  ctx.textAlign = "left";
+
+  ctx.fillStyle = "#ffffff30";
+  ctx.fillRect(22, 42, W - 44, 7);
+  ctx.fillStyle = mode.color;
+  ctx.fillRect(22, 42, (W - 44) * percent / 100, 7);
+
+  if (bestGhost) {
+    const bestPercent = Math.floor(bestDistance / totalLength * 100);
+    ctx.fillStyle = "#60f4ff";
+    ctx.font = "bold 12px system-ui";
+    ctx.fillText(`BEST GHOST · ${bestPercent}%`, 22, 68);
+  }
+
+  if (hasAbility("slowTime")) {
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 12px system-ui";
+    const slowText = slowTimeLeft > 0
+      ? `SLOW TIME ${slowTimeLeft.toFixed(1)}s`
+      : slowTimeCooldown > 0
+        ? `SLOW READY IN ${slowTimeCooldown.toFixed(0)}s`
+        : "Q · SLOW TIME READY";
+    ctx.fillText(slowText, 22, 88);
+  }
+
+  if (sectionFlash > 0 && playing) {
+    ctx.fillStyle = "#07101dcc";
+    ctx.fillRect(250, 145, 500, 80);
+    ctx.textAlign = "center";
+    ctx.fillStyle = section.ground;
+    ctx.font = "bold 30px system-ui";
+    ctx.fillText(section.name, W / 2, 195);
+    ctx.textAlign = "left";
+  }
 }
-ctx.globalAlpha = 1;
-for (const floor of floors) {
-const screenX = floor.x - worldX;
-ctx.fillStyle = "#263454";
-ctx.fillRect(screenX, groundY, floor.w, H - groundY);
-ctx.fillStyle = section.ground;
-ctx.fillRect(screenX, groundY, floor.w, 4);
-}
-for (const object of objects) {
-const x = object.x - worldX;
-if (object.type === "block") {
-ctx.fillStyle = "#596a96";
-ctx.fillRect(x, object.y, object.w, object.h);
-ctx.fillStyle = section.ground;
-ctx.fillRect(x, object.y, object.w, 5);
-ctx.fillStyle = "#8291ba";
-for (let bx = x + 12; bx < x + object.w; bx += 24) {
-ctx.fillRect(bx, object.y + 12, 3, Math.max(4, object.h - 18));
-}
-} else if (object.type === "spike") {
-ctx.fillStyle = "#ff5478";
-ctx.beginPath();
-ctx.moveTo(x, object.y + object.h);
-ctx.lineTo(x + object.w / 2, object.y);
-ctx.lineTo(x + object.w, object.y + object.h);
-ctx.closePath();
-ctx.fill();
-} else if (object.type === "saw" || object.type === "movingSaw") {
-drawSaw(x, object);
-} else if (object.type === "laser" || object.type === "timedLaser") {
-const active = hazardIsActive(object);
-ctx.globalAlpha = active ? 1 : 0.22;
-ctx.fillStyle = active ? "#ff365f" : "#75809a";
-ctx.fillRect(x, object.y, object.w, object.h);
-ctx.fillStyle = active ? "#ffd4df" : "#b5bfd3";
-ctx.fillRect(x + 7, object.y, 5, object.h);
-ctx.globalAlpha = 1;
-}
-}
-for (const particle of trailParticles) {
-const fade = particle.life / particle.maxLife;
-ctx.save();
-ctx.globalAlpha = fade * 0.7;
-ctx.fillStyle = particle.color;
-ctx.shadowColor = particle.color;
-ctx.shadowBlur = 12 * fade;
-ctx.beginPath();
-ctx.arc(particle.x, particle.y, particle.size * fade, 0, Math.PI * 2);
-ctx.fill();
-ctx.restore();
-}
-const ghostY = ghostYAt(worldX);
-if (ghostY !== null) {
-ctx.save();
-ctx.globalAlpha = 0.35;
-ctx.fillStyle = "#60f4ff";
-ctx.fillRect(player.x, ghostY, player.size, player.size);
-ctx.restore();
-}
-ctx.save();
-ctx.translate(player.x + player.size / 2, player.y + player.size / 2);
-if (!grounded) ctx.rotate(player.rotation);
-ctx.globalAlpha = invulnerability > 0 && Math.floor(worldX / 12) % 2 === 0 ? 0.4 : 1;
-ctx.fillStyle = "#f8f7ff";
-ctx.fillRect(-player.size / 2, -player.size / 2, player.size, player.size);
-ctx.fillStyle = section.accent;
-ctx.fillRect(4, -8, 6, 6);
-ctx.restore();
-const percent = Math.min(100, Math.floor(worldX / totalLength * 100));
-ctx.fillStyle = "#fff";
-ctx.font = "bold 16px system-ui";
-ctx.fillText(`${mode.title} · ${section.name}`, 22, 30);
-ctx.textAlign = "right";
-ctx.fillText(`${percent}%`, W - 22, 30);
-ctx.textAlign = "left";
-ctx.fillStyle = "#ffffff30";
-ctx.fillRect(22, 42, W - 44, 7);
-ctx.fillStyle = mode.color;
-ctx.fillRect(22, 42, (W - 44) * percent / 100, 7);
-if (bestGhost) {
-const bestPercent = Math.floor(bestDistance / totalLength * 100);
-ctx.fillStyle = "#60f4ff";
-ctx.font = "bold 12px system-ui";
-ctx.fillText(`BEST GHOST · ${bestPercent}%`, 22, 68);
-}
-if (hasAbility("slowTime")) {
-ctx.fillStyle = "#fff";
-ctx.font = "bold 12px system-ui";
-const slowText = slowTimeLeft > 0
-? `SLOW TIME ${slowTimeLeft.toFixed(1)}s`
-: slowTimeCooldown > 0
-? `SLOW READY IN ${slowTimeCooldown.toFixed(0)}s`
-: "Q · SLOW TIME READY";
-ctx.fillText(slowText, 22, 88);
-}
-if (sectionFlash > 0 && playing) {
-ctx.fillStyle = "#07101dcc";
-ctx.fillRect(250, 145, 500, 80);
-ctx.textAlign = "center";
-ctx.fillStyle = section.ground;
-ctx.font = "bold 30px system-ui";
-ctx.fillText(section.name, W / 2, 195);
-ctx.textAlign = "left";
-}
-}
+
 function frame(timestamp) {
-if (lastTime === null) lastTime = timestamp;
-const elapsed = Math.min((timestamp - lastTime) / 1000, 0.05);
-lastTime = timestamp;
-accumulator += elapsed;
-while (accumulator >= fixedStep) {
-update(fixedStep);
-accumulator -= fixedStep;
+  if (lastTime === null) lastTime = timestamp;
+
+  const elapsed = Math.min((timestamp - lastTime) / 1000, 0.05);
+  lastTime = timestamp;
+  accumulator += elapsed;
+
+  while (accumulator >= fixedStep) {
+    update(fixedStep);
+    accumulator -= fixedStep;
+  }
+
+  draw();
+  requestAnimationFrame(frame);
 }
-draw();
-requestAnimationFrame(frame);
-}
+
 for (const button of modeButtons) {
-button.classList.toggle("selected", button.dataset.mode === selectedMode);
+  button.classList.toggle("selected", button.dataset.mode === selectedMode);
 }
+
 syncSettingsControls();
 updateCoinLabels();
 showMenu("start");
