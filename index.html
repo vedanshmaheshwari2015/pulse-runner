@@ -738,19 +738,21 @@ function makeChunk(x) {
       addBlock(x + 175, 44 + boost, 60);
     } else if (pattern === 1) {
       addBlock(x + 125, 42 + boost, 56);
-      if (activeMode === "medium" || activeMode === "hard" || activeMode === "unbeatable") {
-        addMovingBlock(x + 270, 54 + boost, 62, pattern);
-      } else {
+      if (activeMode === "easy") {
         addBlock(x + 270, 54 + boost, 62);
+      } else {
+        addMovingBlock(x + 270, 54 + boost, 62, pattern);
       }
     } else {
       addBlock(x + 110, 48 + boost, 58);
       addBlock(x + 245, 56 + boost, 64);
+      if (activeMode !== "easy") {
+        addHazard("jumpRing", x + 188, groundY - 76, 34, 34);
+      }
     }
-    if (pattern === 2 && activeMode !== "easy") {
-      addHazard("jumpRing", x + 188, groundY - 76, 34, 34);
-    }
-        
+    return;
+  }
+
   if (type === "steps") {
     const boost = mode.blockBoost;
 
@@ -772,8 +774,11 @@ function makeChunk(x) {
   if (type === "spikes") {
     const count = Math.min(mode.spikeCount + (pattern === 2 ? 1 : 0), 4);
     addSpikeRow(x + 175, count);
-    if ((activeMode === "easy" && pattern === 2) ||
-        ((activeMode === "hard" || activeMode === "unbeatable") && pattern === 1)) {
+
+    if (
+      (activeMode === "easy" && pattern === 2) ||
+      ((activeMode === "hard" || activeMode === "unbeatable") && pattern === 1)
+    ) {
       addHangingSpikeRow(x + 245, 2);
     }
     return;
@@ -783,11 +788,11 @@ function makeChunk(x) {
     const count = activeMode === "unbeatable"
       ? 2
       : activeMode === "hard" && pattern === 2
-        ? 3
+        ? 2
         : pattern === 0 ? 1 : 2;
 
     for (let i = 0; i < count; i++) {
-     const sawX = x + 175 + i * 155;
+      const sawX = x + 175 + i * 155;
       const baseY = groundY - 44;
 
       if (mode.movingSaws) {
@@ -800,8 +805,7 @@ function makeChunk(x) {
       } else {
         addHazard("saw", sawX, baseY, 40, 40);
       }
-      {
-        
+    }
     return;
   }
 
